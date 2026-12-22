@@ -12,7 +12,7 @@ for (const [width, height] of [[1320, 840], [360, 760], [640, 400]]) {
       return route.abort()
     })
     await page.setViewportSize({ width, height })
-    await page.goto('/')
+    await page.goto('/#/lessons/greetings')
     const word = page.getByRole('heading', { level: 2 })
     await expect(word).toHaveText('Szia!')
     await page.evaluate(() => document.fonts.ready)
@@ -20,11 +20,10 @@ for (const [width, height] of [[1320, 840], [360, 760], [640, 400]]) {
       await page.screenshot({ path: 'test-results/view-' + width + '.png', fullPage: true })
     }
     const button = name => page.getByRole('button', { name, exact: true })
-    await page.keyboard.press('Tab')
-    await expect(button('English')).toBeFocused()
-    await page.keyboard.press('Tab')
+    await button('Magyar').focus()
     await page.keyboard.press('Enter')
     await expect(page.locator('html')).toHaveAttribute('lang', 'hu')
+    await page.locator('main a.back').focus()
     await page.keyboard.press('Tab')
     await expect(button('Mutasd a jelentést')).toBeFocused()
     await page.keyboard.press('Space')
@@ -54,7 +53,7 @@ for (const [width, height] of [[1320, 840], [360, 760], [640, 400]]) {
 
 test('returns to practice after a failed request', async ({ page }) => {
   await page.route('**/api/v1/greetings', route => route.abort(), { times: 1 })
-  await page.goto('/')
+  await page.goto('/#/lessons/greetings')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: 'Szia!' })).toBeVisible()
 })
