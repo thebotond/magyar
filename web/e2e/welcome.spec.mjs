@@ -12,7 +12,7 @@ for (const width of [360, 640, 1320]) {
     page.on('pageerror', err => errors.push(err.message))
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
-      if (url.origin === baseURL && (!url.pathname.startsWith('/api/') || url.pathname === '/api/v1/chat/status')) return route.continue()
+      if (url.origin === baseURL && (!url.pathname.startsWith('/api/') || ['/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
       requests.push(url.href)
       return route.abort()
     })
@@ -100,7 +100,7 @@ test('scripted chat handles typing, suggestions, reset and navigation without se
     const url = new URL(req.url())
     const known = /^\/(?:|(?:sections|tulip|folk|sprig|stitches)\.svg|assets\/[\w-]+\.(?:js|css|woff2))$/
     if (url.origin === baseURL && !url.search && req.method() === 'GET' &&
-        !req.postData() && (known.test(url.pathname) || url.pathname === '/api/v1/chat/status')) return route.continue()
+        !req.postData() && (known.test(url.pathname) || ['/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
     sent.push(req.method() + ' ' + url.pathname)
     return route.abort()
   })

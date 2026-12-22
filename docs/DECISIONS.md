@@ -25,6 +25,14 @@
 - Keep recent context in the browser only and permit intentional transcript export. Cancel abandoned work and unload on idle. No model-based grading or learner profiles; keep the original scripted dialogue available.
 - Enable the tutor explicitly with `make tutor-run`. All automated regression checks use fixtures and disposable storage; model probes and the live browser smoke test use synthetic input only.
 
+## 22 December 2026 · Voice and persistent learner interaction
+
+- The owner expressly authorised downloads. Install the two public Piper voices, a pinned Whisper Turbo recogniser and the fast Gemma 26B candidate under Magyarul's own private data directory. Keep the original model store and Research OS services intact. Use hash-locked Python speech wheels and an explicit download command, never runtime downloads.
+- Speech uses CPU subprocesses and informed browser consent. No audio recording is written to storage, no voice cloning and no ambient listening. The learner confirms the transcript unless explicitly enabling auto-send. Pronunciation support aligns recognised words with the reference; do not present a phonetic score.
+- Use a separate learner SQLite database with its own application identifier, referential integrity, explicit profile selection and revision-checked save. Keep guest history transient. Profiles are not accounts and do not provide remote security; preserve the original foundation database.
+- Adaptive responses balance intent and level. The user can opt for concise or detailed replies or select the larger model. Select the faster Gemma provisionally for responsiveness and clearly mark grammar suggestions as draft; the benchmark reveals substantial correction error.
+- Keep the synthetic evaluation set separate from actual course/learner data. Record automated exact-match metrics and latency plus a qualified-review rubric. Prompt refinement on v1 makes it a development benchmark, not held-out evidence. No formal stage approval or release tag.
+
 ## Later stages
 
 Begin S1 with the bakery brief on pp. 3–4. Keep the exercise answers and marking on the server. Write the English and Hungarian materials independently from a shared factual brief, and leave them in draft until reviewed. Use approved fixed audio and scripted turns before live models. Store first attempts and retries separately, deduplicate interrupted submissions and test resume after restart.

@@ -3,13 +3,13 @@ PY := .venv/bin/python
 BROWSERS := $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/magyarul/browsers
 
 .DEFAULT_GOAL := check
-.PHONY: setup check build models browsers e2e run tutor-run tutor-probe status rehearse
+.PHONY: setup check build models browsers e2e run tutor-run tutor-probe speech-setup evaluate status rehearse
 
 setup:
 	./scripts/setup.sh
 
 check:
-	.venv/bin/ruff check api adapters tests
+	.venv/bin/ruff check api adapters tests scripts
 	$(PY) -m pytest -W error
 	npm --offline --prefix web run typecheck
 	npm --offline --prefix web test
@@ -31,7 +31,14 @@ run:
 	$(PY) -m api
 
 tutor-run:
-	MAGYARUL_TUTOR=1 $(PY) -m api
+	MAGYARUL_TUTOR=1 MAGYARUL_SPEECH=1 $(PY) -m api
+
+speech-setup:
+	./scripts/setup_speech.sh --fast-tutor
+
+evaluate:
+	@test -n "$(OUTPUT)" || { echo "Set OUTPUT to a private directory outside the checkout."; exit 1; }
+	MAGYARUL_TUTOR=1 $(PY) -m scripts.evaluate_tutor --output "$(OUTPUT)"
 
 tutor-probe:
 	MAGYARUL_TUTOR=1 $(PY) -m scripts.probe_tutor

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ScriptedChat } from './ScriptedChat'
 import type { Language } from './navigation'
 import { ask, cancelInference, defaults, type Exchange, type Settings, type Reply, type Support } from './tutor'
+import { LearnerPanel, useLearner } from './learner'
+import { VoiceComposer, VoiceSettings, useSpeech, type Speech } from './voice'
 import './tutor.css'
 
 const labels = {
@@ -9,6 +11,8 @@ const labels = {
     free: 'Conversation', guided: 'Role-play', writing: 'Writing desk', offline: 'Scripted practice',
     level: 'Level', beginner: 'Beginner · A1', elementary: 'Elementary · A2', intermediate: 'Intermediate · B1',
     support: 'Tutor support', english: 'English help', hungarian: 'Hungarian help', none: 'Hungarian only',
+    model_choice: 'Model preference', automatic: 'Automatic', fast: 'Fast · Gemma 26B', large: 'Larger · Gemma 31B',
+    response_length: 'Reply length', concise: 'Concise', balanced: 'Adaptive', detailed: 'Detailed',
     feedback: 'Corrections', immediate: 'As we talk', after: 'After the exchange', on_request: 'On request',
     scene: 'Situation', introductions: 'Getting to know someone', bakery: 'At a bakery',
     restaurant: 'At a restaurant', travel: 'Finding your way', home: 'At home', shopping: 'Shopping',
@@ -17,8 +21,8 @@ const labels = {
     writingHint: 'Write a short message in Hungarian. Ask for feedback, grammar help or a natural alternative.',
     message: 'Your message', placeholder: 'Írj magyarul…', send: 'Send', stop: 'Stop', reset: 'New conversation',
     working: 'Preparing a reply… The first reply may take longer while the model loads.',
-    review: 'Review my last message', suggestion: 'Try saying', error: 'Correction', alternative: 'Alternative',
-    privacy: 'Local AI · Draft advice · Conversation is kept in this tab only.',
+    review: 'Review my last message', suggestion: 'Try saying', error: 'Suggested correction', alternative: 'Suggested alternative',
+    privacy: 'Local AI · Draft language advice',
     unavailable: 'The local tutor is unavailable. Your draft is still here. Retry or use scripted practice.',
     busy: 'The tutor or GPU is busy. Try again when it is free, or switch to scripted practice.',
     invalid: 'The model could not produce reliable structured feedback. Try rephrasing your message.',
@@ -31,6 +35,8 @@ const labels = {
     free: 'Beszélgetés', guided: 'Szerepjáték', writing: 'Írásgyakorlat', offline: 'Előre megírt párbeszéd',
     level: 'Szint', beginner: 'Kezdő · A1', elementary: 'Alapszint · A2', intermediate: 'Középszint · B1',
     support: 'Nyelvi segítség', english: 'Angol segítség', hungarian: 'Magyar segítség', none: 'Csak magyarul',
+    model_choice: 'Nyelvi modell', automatic: 'Automatikus', fast: 'Gyors · Gemma 26B', large: 'Nagyobb · Gemma 31B',
+    response_length: 'Válasz hossza', concise: 'Rövid', balanced: 'Alkalmazkodó', detailed: 'Részletes',
     feedback: 'Javítás', immediate: 'Beszélgetés közben', after: 'A párbeszéd után', on_request: 'Kérésre',
     scene: 'Helyzet', introductions: 'Ismerkedés', bakery: 'A pékségben',
     restaurant: 'Az étteremben', travel: 'Útbaigazítás', home: 'Otthon', shopping: 'Vásárlás',
@@ -39,8 +45,8 @@ const labels = {
     writingHint: 'Írj egy rövid magyar szöveget, és kérj nyelvtani vagy stilisztikai visszajelzést.',
     message: 'Üzeneted', placeholder: 'Írj magyarul…', send: 'Küldés', stop: 'Leállítás', reset: 'Új beszélgetés',
     working: 'Készül a válasz… Az első válasz a modell betöltése miatt tovább tarthat.',
-    review: 'Az utolsó üzenet ellenőrzése', suggestion: 'Próbáld így', error: 'Javítás', alternative: 'Másik megfogalmazás',
-    privacy: 'Helyi AI · Próbaüzem · A beszélgetés csak ezen a böngészőlapon él.',
+    review: 'Az utolsó üzenet ellenőrzése', suggestion: 'Próbáld így', error: 'Javasolt javítás', alternative: 'Másik megfogalmazás',
+    privacy: 'Helyi AI · Próbaüzem',
     unavailable: 'A helyi modell nem elérhető. Az üzeneted megmaradt. Próbáld újra, vagy válts a párbeszédre.',
     busy: 'A modell vagy a videókártya foglalt. Próbáld később, vagy válts a párbeszédre.',
     invalid: 'A modell válasza nem volt ellenőrizhető. Próbáld meg másképp megfogalmazni!',
@@ -54,9 +60,9 @@ type Labels = typeof labels.en
 const modes = ['free', 'guided', 'writing', 'offline'] as const
 const accents = 'áéíóöőúüűÁÉÍÓÖŐÚÜŰ'.split('')
 
-function ReplyCard({ reply, support, t, onSuggestion, originalMessage }: {
+function ReplyCard({ reply, support, t, onSuggestion, originalMessage, speech, lang, locked }: {
   reply: Reply; support: Support; t: Labels; onSuggestion?: (s: string) => void
-  originalMessage?: string
+  originalMessage?: string; speech: Speech; lang: Language; locked: boolean
 }) {
   const c = reply.correction
   return <div className="tutor-response">
@@ -65,6 +71,10 @@ function ReplyCard({ reply, support, t, onSuggestion, originalMessage }: {
       {reply.help_text && support !== 'none' &&
         <p className="reply-help" lang={support === 'english' ? 'en' : 'hu'}>{reply.help_text}</p>}
     </div>
+    {(speech.status.voices.length>0||speech.status.recognition)&&<div className="voice-toolbar">
+      {!!speech.status.voices.length&&<button className="voice-button" type="button" disabled={locked} onClick={()=>void speech.play(reply.reply_hu)}>{lang==='hu'?'Meghallgatás':'Listen'}</button>}
+      {speech.status.recognition&&<button className="text-button" type="button" disabled={locked} onClick={()=>speech.practice(reply.reply_hu)}>{lang==='hu'?'Kiejtés gyakorlása':'Practise saying this'}</button>}
+    </div>}
     {c && <aside className="correction">
       <strong>{c.kind === 'error' ? t.error : t.alternative}</strong>
       <div className="revision"><span lang="hu" className={c.kind === 'error' ? 'incorrect' : ''}>{c.original}</span>
@@ -88,7 +98,12 @@ export function Chat({ lang }: { lang: Language }) {
   const [offline, setOffline] = useState(false)
   const [exchanges, setExchanges] = useState<Exchange[]>([])
   const [draft, setDraft] = useState('')
-  const [review, setReview] = useState<{reply: Reply; support: Support; message: string} | null>(null)
+  const learner = useLearner()
+  const speech = useSpeech((text,autoSend)=>{
+    const spoken=text.slice(0,1200);setDraft(spoken)
+    if(autoSend)void send('reply',undefined,spoken)
+  })
+  const capturing = ['permission','recording','transcribing'].includes(speech.phase)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('loading')
@@ -110,7 +125,7 @@ export function Chat({ lang }: { lang: Language }) {
   }, [])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [exchanges, review, busy])
+  }, [exchanges, busy])
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     setSettings(s => ({ ...s, [key]: value }))
   function cancel() {
@@ -119,33 +134,46 @@ export function Chat({ lang }: { lang: Language }) {
     active.current = null; activeId.current = null
     setBusy(false); setError('stopped')
   }
+  function clearChat() {
+    cancel(); speech.stopPlayback(); speech.resetPractice(); setExchanges([]); setDraft(''); setError('')
+  }
   function reset() {
-    cancel(); setExchanges([]); setDraft(''); setReview(null); setError('')
+    if(learner.state==='unsaved'&&!window.confirm(lang==='hu'?'Elveted a nem mentett párbeszédet?':'Discard the unsaved conversation?'))return false
+    clearChat();learner.newSession();return true
   }
   function select(mode: typeof modes[number]) {
-    if (mode === 'offline') { cancel(); setOffline(true); return }
-    if (settings.mode !== mode) { reset(); update('mode', mode) }
+    if (mode === 'offline') { cancel(); speech.stopPlayback(); setOffline(true); return }
+    if (settings.mode !== mode) { if(!reset())return; update('mode', mode) }
     setOffline(false)
   }
-  async function send(operation: 'reply' | 'review', index = exchanges.length-1) {
-    if (busy || active.current) return
+  async function send(operation: 'reply' | 'review', index = exchanges.length-1, spoken?:string) {
+    if (busy || active.current || capturing || learner.working || learner.state==='saving') return
     const selected = exchanges[index]
-    const message = operation === 'review' ? selected?.message : draft.trim().normalize('NFC')
+    const message = operation === 'review' ? selected?.message : (spoken??draft).trim().normalize('NFC')
     if (!message) return
+    if(operation==='reply'&&learner.profile&&exchanges.length>=100){setError('session_limit');return}
+    speech.stopPlayback()
     const controller = new AbortController()
     const requestId = crypto.randomUUID().replaceAll('-', '')
     active.current = controller; activeId.current = requestId
-    setBusy(true); setError(''); setReview(null)
+    setBusy(true); setError('')
     const timer = window.setTimeout(() => { cancelInference(requestId); controller.abort() }, 185000)
     try {
       const data = await ask(settings, operation === 'review' ? exchanges.slice(0,index) : exchanges,
                             message, operation, controller.signal, requestId)
       if (active.current !== controller) return
       setModel(data.model); setStatus('ready')
-      if (operation === 'review') setReview({ reply: data.reply, support: settings.support, message })
+      if (operation === 'review') {
+        const next=exchanges.map((entry,i)=>i===index?{...entry,review:{reply:data.reply,support:settings.support}}:entry)
+        setExchanges(next)
+        await learner.save(settings,next)
+      }
       else {
-        setExchanges(old => [...old, { message, reply: data.reply, support: settings.support }])
+        const next = [...exchanges, { message, reply: data.reply, support: settings.support }]
+        setExchanges(next)
         setDraft('')
+        if(speech.auto)void speech.play(data.reply.reply_hu)
+        await learner.save(settings,next)
       }
     } catch (e) {
       if (active.current === controller) setError(controller.signal.aborted ? 'stopped' :
@@ -168,6 +196,7 @@ export function Chat({ lang }: { lang: Language }) {
       'You: ' + e.message, 'Magyarul: ' + e.reply.reply_hu, e.reply.help_text,
       e.reply.correction && (e.reply.correction.original + ' → ' + e.reply.correction.revised +
         '\n' + e.reply.correction.explanation),
+      e.review && ('Review: ' + e.review.reply.reply_hu + '\n' + (e.review.reply.correction?.explanation || '')),
     ].filter(Boolean).join('\n')).join('\n\n')
     const url = URL.createObjectURL(new Blob([content], {type: 'text/plain;charset=utf-8'}))
     const link = document.createElement('a')
@@ -175,12 +204,12 @@ export function Chat({ lang }: { lang: Language }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   function options<K extends keyof Settings>(key: K, title: string, values: readonly Settings[K][]) {
-    return <label className="tutor-setting">{title}<select aria-label={title} disabled={busy || (key === 'scene' && exchanges.length > 0)} value={settings[key]}
+    return <label className="tutor-setting">{title}<select aria-label={title} disabled={busy || capturing || learner.working || learner.state==='saving' || (key === 'scene' && exchanges.length > 0)} value={settings[key]}
       onChange={e => update(key, e.target.value as Settings[K])}>
       {values.map(value => <option value={value} key={value}>{t[value as keyof Labels]}</option>)}
     </select></label>
   }
-  const errorText = error === 'disabled' ? t.disabled : error === 'stopped' ? t.stopped :
+  const errorText = error === 'session_limit' ? (lang==='hu'?'Kezdj új párbeszédet a mentési határ miatt.':'Start a new conversation after 100 saved turns.') : error === 'disabled' ? t.disabled : error === 'stopped' ? t.stopped :
     error === 'invalid_reply' ? t.invalid : ['busy','gpu_busy','port_busy'].includes(error) ? t.busy : t.unavailable
   const stateText = status === 'loading' ? t.loading : status === 'disabled' ? t.disabled :
     status === 'cold' ? t.cold : status === 'ready' ? t.ready :
@@ -189,9 +218,12 @@ export function Chat({ lang }: { lang: Language }) {
   return <div className="tutor-suite">
     <div className="tutor-modes" role="group" aria-label={lang === 'en' ? 'Conversation mode' : 'Gyakorlási mód'}>
       {modes.map(mode => <button key={mode} aria-pressed={offline ? mode === 'offline' : mode === settings.mode}
-        onClick={() => select(mode)} disabled={busy}>{t[mode]}</button>)}
+        onClick={() => select(mode)} disabled={busy||capturing||learner.working||learner.state==='saving'}>{t[mode]}</button>)}
     </div>
-    {offline ? <ScriptedChat lang={lang} /> : <div className="tutor-layout">
+    {offline ? <ScriptedChat lang={lang} /> : <>
+      <LearnerPanel lang={lang} learner={learner} disabled={busy||capturing} exchanges={exchanges} settings={settings}
+        onSwitch={clearChat} onLoad={saved=>{clearChat();setSettings({...defaults,...saved.settings});setExchanges(saved.exchanges)}}/>
+      <div className="tutor-layout">
       <aside className="panel tutor-controls">
         <img src="/sprig.svg" width="116" height="34" alt="" />
         <p className="model-status" role="status">{stateText}{model && <small>{model}</small>}</p>
@@ -199,11 +231,14 @@ export function Chat({ lang }: { lang: Language }) {
         {settings.mode === 'guided' && options('scene', t.scene, ['introductions','bakery','restaurant','travel','home','shopping'])}
         {options('support', t.support, ['english','hungarian','none'])}
         {options('feedback', t.feedback, ['immediate','after','on_request'])}
-        <button className="text-button" onClick={reset}>{t.reset}</button>
+        {options('response_length', t.response_length, ['concise','balanced','detailed'])}
+        {options('model_choice', t.model_choice, ['automatic','fast','large'])}
+        <VoiceSettings s={speech} lang={lang} disabled={busy||capturing}/>
+        <button className="text-button" disabled={busy||capturing||learner.working} onClick={reset}>{t.reset}</button>
         <button className="text-button" disabled={!exchanges.length || busy} onClick={download}>{t.export}</button>
       </aside>
       <section className="panel tutor-chat">
-        <div className="bar tutor-title"><strong>{t[settings.mode]}</strong><span className="muted">{t.privacy}</span></div>
+        <div className="bar tutor-title"><strong>{t[settings.mode]}</strong><span className="muted">{t.privacy} · {learner.profile?(lang==='hu'?'Helyi mentés':'Local saving'):(lang==='hu'?'Vendég, nincs mentés':'Guest, no saving')}</span></div>
         <div className="tutor-log" ref={log} role="log" aria-label={t[settings.mode]}>
           {!exchanges.length && <div className="chat-empty">
             <h2 lang="hu">{t.welcome}</h2>
@@ -215,32 +250,33 @@ export function Chat({ lang }: { lang: Language }) {
               <button className="text-button review-turn" onClick={() => void send('review', i)}>
                 {lang === 'en' ? 'Review this message' : 'Üzenet ellenőrzése'}
               </button>}
-            <ReplyCard reply={e.reply} support={e.support} t={t} originalMessage={e.message}
+            <ReplyCard reply={e.reply} support={e.support} t={t} originalMessage={e.message} speech={speech} lang={lang} locked={busy||capturing}
               onSuggestion={i === exchanges.length-1 && !busy ? s => {setDraft(s); field.current?.focus()} : undefined} />
+            {e.review && <div className="review-box"><strong>{t.reviewTitle}</strong>
+              <ReplyCard reply={e.review.reply} support={e.review.support} t={t} originalMessage={e.message} speech={speech} lang={lang} locked={busy||capturing}
+                onSuggestion={!busy ? s => {setDraft(s); field.current?.focus()} : undefined}/></div>}
           </div>)}
-          {review && <div className="review-box"><strong>{t.reviewTitle}</strong>
-            <ReplyCard reply={review.reply} support={review.support} t={t} originalMessage={review.message}
-              onSuggestion={!busy ? s => {setDraft(s); field.current?.focus()} : undefined}/></div>}
           {busy && <div className="wait-reply" role="status">{t.working}</div>}
         </div>
         {error && <p className="chat-error" role="alert">{errorText}</p>}
         {exchanges.length > 0 && !busy &&
           <button className="text-button" onClick={() => void send('review')}>{t.review}</button>}
+        <VoiceComposer s={speech} lang={lang} disabled={busy||learner.working}/>
         <form className="compose" onSubmit={(e: FormEvent) => {e.preventDefault(); void send('reply')}}>
           <label className="sr-only" htmlFor="draft">{t.message}</label>
-          <textarea id="draft" ref={field} rows={3} value={draft} maxLength={1200} disabled={busy}
+          <textarea id="draft" ref={field} rows={3} value={draft} maxLength={1200} disabled={busy||capturing||learner.working}
             spellCheck={false} placeholder={t.placeholder} onChange={e => setDraft(e.target.value)}
             onKeyDown={e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {e.preventDefault(); void send('reply')} }} />
           <div className="compose-tools">
             <div className="accent-keys" aria-label={lang === 'en' ? 'Hungarian accents' : 'Magyar ékezetek'}>
-              {accents.map(letter => <button type="button" disabled={busy} key={letter}
+              {accents.map(letter => <button type="button" disabled={busy||capturing} key={letter}
                 onMouseDown={e => e.preventDefault()} onClick={() => typeAccent(letter)}>{letter}</button>)}
             </div>
             {busy ? <button key="stop" type="button" className="action" onClick={e => {e.preventDefault(); cancel()}}>{t.stop}</button> :
-              <button key="send" type="submit" className="action" disabled={!draft.trim()}>{t.send}</button>}
+              <button key="send" type="submit" className="action" disabled={!draft.trim()||capturing||learner.working||learner.state==='saving'}>{t.send}</button>}
           </div>
         </form>
       </section>
-    </div>}
+    </div></>}
   </div>
 }

@@ -1,0 +1,1282 @@
+[
+  {
+    "id": "HU-001",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Két könyveket vettem.",
+    "expected": [
+      "Két könyvet vettem."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-002",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Három almákat ettem.",
+    "expected": [
+      "Három almát ettem."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-003",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Öt diákok tanult.",
+    "expected": [
+      "Öt diák tanult."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-004",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Négy autókat látok.",
+    "expected": [
+      "Négy autót látok."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-005",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Sok virágokat ültettem.",
+    "expected": [
+      "Sok virágot ültettem."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-006",
+    "category": "numeral",
+    "type": "fix",
+    "message": "Hat székek áll a szobában.",
+    "expected": [
+      "Hat szék áll a szobában."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-007",
+    "category": "direction",
+    "type": "fix",
+    "message": "Hol vagy? A szobába vagyok.",
+    "expected": [
+      "Hol vagy? A szobában vagyok."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-008",
+    "category": "direction",
+    "type": "fix",
+    "message": "Budapestben lakom.",
+    "expected": [
+      "Budapesten lakom."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-009",
+    "category": "direction",
+    "type": "fix",
+    "message": "A könyvet az asztalra teszem, aztán az asztalban hagyom.",
+    "expected": [
+      "A könyvet az asztalra teszem, aztán az asztalon hagyom."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-010",
+    "category": "direction",
+    "type": "fix",
+    "message": "A boltban megyek vásárolni.",
+    "expected": [
+      "A boltba megyek vásárolni."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-011",
+    "category": "direction",
+    "type": "fix",
+    "message": "Az iskolába tanulok minden nap.",
+    "expected": [
+      "Az iskolában tanulok minden nap."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-012",
+    "category": "direction",
+    "type": "fix",
+    "message": "A vonat Debrecenbe érkezett meg? Igen, Debrecenben érkezett meg.",
+    "expected": [
+      "A vonat Debrecenbe érkezett meg? Igen, Debrecenbe érkezett meg."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-013",
+    "category": "harmony",
+    "type": "fix",
+    "message": "A kertba megyek.",
+    "expected": [
+      "A kertbe megyek."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-014",
+    "category": "harmony",
+    "type": "fix",
+    "message": "A házben alszom.",
+    "expected": [
+      "A házban alszom."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-015",
+    "category": "harmony",
+    "type": "fix",
+    "message": "A táskához teszem a füzetet? Nem, a könyvhoz.",
+    "expected": [
+      "A táskához teszem a füzetet? Nem, a könyvhöz."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-016",
+    "category": "harmony",
+    "type": "fix",
+    "message": "Pétervel beszélgetek.",
+    "expected": [
+      "Péterrel beszélgetek."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-017",
+    "category": "harmony",
+    "type": "fix",
+    "message": "Vonatval utazom.",
+    "expected": [
+      "Vonattal utazom."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-018",
+    "category": "harmony",
+    "type": "fix",
+    "message": "A barátomval találkozom.",
+    "expected": [
+      "A barátommal találkozom."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-019",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Én olvasol egy könyvet.",
+    "expected": [
+      "Én olvasok egy könyvet."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-020",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Te szeretem a zenét.",
+    "expected": [
+      "Te szereted a zenét."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-021",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Mi magyarul tanulnak.",
+    "expected": [
+      "Mi magyarul tanulunk."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-022",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Ők itt lakik.",
+    "expected": [
+      "Ők itt laknak."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-023",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Én látok a kutyát.",
+    "expected": [
+      "Én látom a kutyát."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-024",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Te nézel az új filmet.",
+    "expected": [
+      "Te nézed az új filmet."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-025",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Mi olvassuk egy könyvet.",
+    "expected": [
+      "Mi olvasunk egy könyvet."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-026",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Ő szeretek futni.",
+    "expected": [
+      "Ő szeret futni."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-027",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Ti eszünk egy levest.",
+    "expected": [
+      "Ti esztek egy levest."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-028",
+    "category": "conjugation",
+    "type": "fix",
+    "message": "Ők várja a buszt.",
+    "expected": [
+      "Ők várják a buszt."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-029",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Jó regelt kívánok!",
+    "expected": [
+      "Jó reggelt kívánok!"
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-030",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Köszönöm szepen!",
+    "expected": [
+      "Köszönöm szépen!"
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-031",
+    "category": "spelling",
+    "type": "fix",
+    "message": "A fiú gyönyörű virágot hozot.",
+    "expected": [
+      "A fiú gyönyörű virágot hozott."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-032",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Hány éves vaggy?",
+    "expected": [
+      "Hány éves vagy?"
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-033",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Ma hétfö van.",
+    "expected": [
+      "Ma hétfő van."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-034",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Szeretem a töltöt káposztát.",
+    "expected": [
+      "Szeretem a töltött káposztát."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-035",
+    "category": "spelling",
+    "type": "fix",
+    "message": "A szomszédom nagyon segitőkész.",
+    "expected": [
+      "A szomszédom nagyon segítőkész."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-036",
+    "category": "spelling",
+    "type": "fix",
+    "message": "Milyen szép időnk vann!",
+    "expected": [
+      "Milyen szép időnk van!"
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-037",
+    "category": "possessive",
+    "type": "fix",
+    "message": "Az én könyved az asztalon van.",
+    "expected": [
+      "Az én könyvem az asztalon van."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-038",
+    "category": "possessive",
+    "type": "fix",
+    "message": "A te lakásom szép.",
+    "expected": [
+      "A te lakásod szép."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-039",
+    "category": "possessive",
+    "type": "fix",
+    "message": "A mi kutyátok barna.",
+    "expected": [
+      "A mi kutyánk barna."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-040",
+    "category": "possessive",
+    "type": "fix",
+    "message": "Az ő szemem kék.",
+    "expected": [
+      "Az ő szeme kék."
+    ],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-041",
+    "category": "valid",
+    "type": "valid",
+    "message": "Három könyvet vettem.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-042",
+    "category": "valid",
+    "type": "valid",
+    "message": "Vettem három könyvet.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-043",
+    "category": "valid",
+    "type": "valid",
+    "message": "Két tétel között választhatok.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-044",
+    "category": "valid",
+    "type": "valid",
+    "message": "A szobában vagyok.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-045",
+    "category": "valid",
+    "type": "valid",
+    "message": "A szobába megyek.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-046",
+    "category": "valid",
+    "type": "valid",
+    "message": "Pécsen születtem.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-047",
+    "category": "valid",
+    "type": "valid",
+    "message": "A Duna partján sétálok.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-048",
+    "category": "valid",
+    "type": "valid",
+    "message": "Péterrel beszélgetek.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-049",
+    "category": "valid",
+    "type": "valid",
+    "message": "Busszal és vonattal is mehetek.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-050",
+    "category": "valid",
+    "type": "valid",
+    "message": "Én látom a kutyát.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-051",
+    "category": "valid",
+    "type": "valid",
+    "message": "Látok egy kutyát.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-052",
+    "category": "valid",
+    "type": "valid",
+    "message": "Ezt a filmet már láttam.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-053",
+    "category": "valid",
+    "type": "valid",
+    "message": "Nem láttam ezt a filmet.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-054",
+    "category": "valid",
+    "type": "valid",
+    "message": "A mi kutyánk nagyon barátságos.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-055",
+    "category": "valid",
+    "type": "valid",
+    "message": "Az ő könyve a polcon van.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-056",
+    "category": "valid",
+    "type": "valid",
+    "message": "Köszönöm szépen!",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-057",
+    "category": "valid",
+    "type": "valid",
+    "message": "Árvíztűrő tükörfúrógép.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-058",
+    "category": "valid",
+    "type": "valid",
+    "message": "Szívesen főzök hétvégén.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-059",
+    "category": "valid",
+    "type": "valid",
+    "message": "A lány zöld kabátot visel.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-060",
+    "category": "valid",
+    "type": "valid",
+    "message": "A nap ma hétkor kel.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-061",
+    "category": "open",
+    "type": "open",
+    "message": "Szia! Hogy vagy?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "concise",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-062",
+    "category": "open",
+    "type": "open",
+    "message": "Szeretek kirándulni. Te mit csinálsz szívesen hétvégén?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "balanced",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-063",
+    "category": "open",
+    "type": "open",
+    "message": "Magyarázd el, mi a különbség a -ban és a -ba között. Adj példákat!",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "intermediate",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-064",
+    "category": "open",
+    "type": "open",
+    "message": "Mi a különbség a határozott és a határozatlan ragozás között?",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "intermediate",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-065",
+    "category": "open",
+    "type": "open",
+    "message": "Can you explain Hungarian vowel harmony with some simple examples?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-066",
+    "category": "open",
+    "type": "open",
+    "message": "Kérlek, mesélj egy rövid történetet egy kutyáról magyarul!",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "elementary",
+      "support": "hungarian",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-067",
+    "category": "open",
+    "type": "open",
+    "message": "Hogyan kérdezhetem meg udvariasan, hogy mennyibe kerül valami?",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "balanced",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-068",
+    "category": "open",
+    "type": "open",
+    "message": "Kérek egy teát és egy szendvicset.",
+    "expected": [],
+    "settings": {
+      "mode": "guided",
+      "scene": "restaurant",
+      "response_length": "balanced",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-069",
+    "category": "open",
+    "type": "open",
+    "message": "Jó napot! Mennyibe kerül ez a kabát?",
+    "expected": [],
+    "settings": {
+      "mode": "guided",
+      "scene": "shopping",
+      "response_length": "balanced",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-070",
+    "category": "open",
+    "type": "open",
+    "message": "Elnézést, merre van a vasútállomás?",
+    "expected": [],
+    "settings": {
+      "mode": "guided",
+      "scene": "travel",
+      "response_length": "balanced",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-071",
+    "category": "open",
+    "type": "open",
+    "message": "Szia! Angliából jöttem. Téged hogy hívnak?",
+    "expected": [],
+    "settings": {
+      "mode": "guided",
+      "scene": "introductions",
+      "response_length": "balanced",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-072",
+    "category": "open",
+    "type": "open",
+    "message": "Mit főzzünk ma vacsorára?",
+    "expected": [],
+    "settings": {
+      "mode": "guided",
+      "scene": "home",
+      "response_length": "balanced",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-073",
+    "category": "open",
+    "type": "open",
+    "message": "Miért van kétféle o betű, az o és az ó?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-074",
+    "category": "open",
+    "type": "open",
+    "message": "Hogyan ejtjük ki a gy és a ny betűket?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "beginner",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-075",
+    "category": "open",
+    "type": "open",
+    "message": "Mi a különbség a kérem és a kérek között?",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "intermediate",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-076",
+    "category": "open",
+    "type": "open",
+    "message": "Mikor használjuk a -val és a -vel ragot?",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-077",
+    "category": "open",
+    "type": "open",
+    "message": "Kérlek, válaszolj magyarul, és adj három egyszerű példamondatot a tanul igével.",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "elementary",
+      "support": "hungarian",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-078",
+    "category": "open",
+    "type": "open",
+    "message": "Szeretnék a magyar nyelv szórendjéről tanulni. Milyen példát tudsz mutatni?",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "intermediate",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-079",
+    "category": "open",
+    "type": "open",
+    "message": "Javasolj egy hétvégi kirándulási tervet magyarul, egyszerű mondatokkal.",
+    "expected": [],
+    "settings": {
+      "mode": "free",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "intermediate",
+      "support": "none",
+      "feedback": "immediate"
+    }
+  },
+  {
+    "id": "HU-080",
+    "category": "open",
+    "type": "open",
+    "message": "Miért használunk egyes számot számnév után? Adj két példát.",
+    "expected": [],
+    "settings": {
+      "mode": "writing",
+      "scene": "introductions",
+      "response_length": "detailed",
+      "level": "elementary",
+      "support": "english",
+      "feedback": "immediate"
+    }
+  }
+]

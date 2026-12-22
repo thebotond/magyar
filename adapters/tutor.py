@@ -21,6 +21,7 @@ PROFILES = {
     "qwen3.5-9b-q6_k": (1, 11500),
     "qwen3.8-27b-ud-q6_k": (2, 14500),
     "gemma-4-31b-it-q5_k_m": (2, 14500),
+    "gemma-4-26b-a4b-qat-q4": (2, 11500),
 }
 
 
@@ -52,7 +53,19 @@ def choose_devices(count: int, required: int) -> list[str]:
 class LocalTutor:
     def __init__(self):
         self.enabled = os.getenv("MAGYARUL_TUTOR", "0") == "1"
-        self.profile = os.getenv("MAGYARUL_TUTOR_PROFILE", "gemma-4-31b-it-q5_k_m")
+        self.default_profile = os.getenv("MAGYARUL_TUTOR_PROFILE", "")
+        if not self.default_profile:
+            # Use the fast model only when it actually exists in the configured manifest.
+            try:
+                data = tomllib.loads(manifest().read_text(encoding="utf-8"))
+                candidate = next(e for e in data["candidate"]
+                                 if e["id"] == "gemma-4-26b-a4b-qat-q4")
+                fast = Path(candidate["path"]).expanduser().is_file()
+            except (OSError, ValueError, KeyError, StopIteration, TypeError):
+                fast = False
+            self.default_profile = ("gemma-4-26b-a4b-qat-q4" if fast
+                                    else "gemma-4-31b-it-q5_k_m")
+        self.profile = self.default_profile
         self.binary = Path(os.getenv(
             "MAGYARUL_LLAMA_SERVER", "~/projects/llama.cpp/build/bin/llama-server"
         )).expanduser()
@@ -62,6 +75,10 @@ class LocalTutor:
         self.gate = asyncio.Lock()
         self.idle: asyncio.Task | None = None
         self.phase = "cold" if self.enabled else "disabled"
+
+    def profile_for(self, req: TutorRequest) -> str:
+        return {"automatic": self.default_profile, "fast": "gemma-4-26b-a4b-qat-q4",
+                "large": "gemma-4-31b-it-q5_k_m"}[req.model_choice]
 
     def status(self) -> dict:
         state = self.phase
@@ -153,6 +170,8 @@ class LocalTutor:
             "--no-mmproj", "--offline", "--no-cache-prompt", "--cache-ram", "0",
             "--api-key-file", str(keyfile), "--log-disable",
         ]
+        if self.profile.startswith("gemma-4-"):
+            args.append("--skip-chat-parsing")
         self.phase = "loading"
         try:
             self.process = await asyncio.create_subprocess_exec(
@@ -193,6 +212,10 @@ class LocalTutor:
                     await self.idle
                 self.idle = None
             try:
+                chosen = self.profile_for(req)
+                if chosen != self.profile:
+                    await self._stop()
+                    self.profile = chosen
                 async with httpx.AsyncClient(
                     base_url=f"http://127.0.0.1:{PORT}", trust_env=False,
                     follow_redirects=False, timeout=80,
@@ -201,7 +224,9 @@ class LocalTutor:
                     self.phase = "thinking"
                     payload = {
                         "model": self.profile, "messages": messages(req), "stream": False,
-                        "temperature": 0.15, "max_tokens": 650,
+                        "temperature": 0.2,
+                        "max_tokens": {"concise": 550, "balanced": 1000,
+                                       "detailed": 1600}[req.response_length],
                         "response_format": {
                             "type": "json_schema",
                             "json_schema": {

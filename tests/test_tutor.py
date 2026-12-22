@@ -83,7 +83,7 @@ async def test_origin_and_bounds(demo):
     ]:
         r = await client.post("/api/v1/chat", json=invalid, headers={"Origin": ORIGIN})
         assert r.status_code == 422 and "secret" not in r.text
-    r = await client.post("/api/v1/chat", json={"message": "x"*24001}, headers={"Origin": ORIGIN})
+    r = await client.post("/api/v1/chat", json={"message": "x"*40001}, headers={"Origin": ORIGIN})
     assert r.status_code == 413
 
 
@@ -97,6 +97,8 @@ def test_delayed_feedback(feedback):
 
 
 def test_correction_grounding_and_bad_json():
+    fenced = "```json\n" + json.dumps(EXAMPLE) + "\n```"
+    assert validate_reply(fenced, TutorRequest(**REQ)).correction.original == "pogácsákat"
     with pytest.raises(ValueError):
         validate_reply(json.dumps(EXAMPLE), TutorRequest(message="Jó napot!"))
     with pytest.raises(ValueError):
