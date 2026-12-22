@@ -1,0 +1,25 @@
+# Candidate inventory only. No model is enabled, loaded or downloaded.
+# Paths are absolute or start with ~. Keep private pins outside Git.
+# Optional per-candidate field after checking the source and licence:
+# sha256 = "<64 lowercase hexadecimal characters>"
+schema = 1
+
+[[candidate]]
+id = "gemma-4-31b-it-q5_k_m"
+path = "~/research-os-models/gemma-4-31b/google_gemma-4-31B-it-Q5_K_M.gguf"
+
+[[candidate]]
+id = "qwen3.8-27b-ud-q6_k"
+path = "~/research-os-models/qwen3.8-27b/Qwen3.8-27B-UD-Q6_K.gguf"
+
+[[candidate]]
+id = "qwen3.5-9b-q6_k"
+path = "~/research-os-models/qwen3.5-9b/Qwen3.5-9B-Q6_K.gguf"
+
+[[candidate]]
+id = "piper-anna"
+path = "~/.local/share/magyarul/models/hu_HU-anna-medium.onnx"
+
+[[candidate]]
+id = "piper-imre"
+path = "~/.local/share/magyarul/models/hu_HU-imre-medium.onnx"

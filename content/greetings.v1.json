@@ -1,0 +1,11 @@
+{
+  "revision": 1,
+  "status": "draft",
+  "cards": [
+    {"hu": "Szia!", "en": "Hi!", "note": "Say this to one friend. You can also use it to say goodbye."},
+    {"hu": "Jó reggelt!", "en": "Good morning!", "note": "Try this when you walk into a bakery in the morning."},
+    {"hu": "Jó napot!", "en": "Good day!", "note": "A polite way to greet someone during the day."},
+    {"hu": "Jó estét!", "en": "Good evening!", "note": "Use this when you arrive somewhere in the evening."},
+    {"hu": "Viszlát!", "en": "Goodbye!", "note": "A short way to say goodbye as you leave a shop."}
+  ]
+}
