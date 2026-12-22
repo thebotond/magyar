@@ -3,7 +3,7 @@ PY := .venv/bin/python
 BROWSERS := $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/magyarul/browsers
 
 .DEFAULT_GOAL := check
-.PHONY: setup check build models browsers e2e run status rehearse
+.PHONY: setup check build models browsers e2e run tutor-run tutor-probe status rehearse
 
 setup:
 	./scripts/setup.sh
@@ -29,6 +29,12 @@ e2e: build
 
 run:
 	$(PY) -m api
+
+tutor-run:
+	MAGYARUL_TUTOR=1 $(PY) -m api
+
+tutor-probe:
+	MAGYARUL_TUTOR=1 $(PY) -m scripts.probe_tutor
 
 status:
 	curl --noproxy '*' -fsS "http://127.0.0.1:$${MAGYARUL_PORT:-8421}/health"

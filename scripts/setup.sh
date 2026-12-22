@@ -23,9 +23,9 @@ if [[ -n $(ss -H -lnt "sport = :$port") ]]; then
 fi
 echo "App port $port is free."
 if [[ -n $(ss -H -lnt "sport = :8422") ]]; then
-    echo "TCP 8422 is busy. Model serving is disabled and no process will be changed."
+    echo "TCP 8422 is busy. Local tutoring will refuse requests until it is free; no process will be changed."
 else
-    echo "TCP 8422 is free and reserved for future local inference."
+    echo "TCP 8422 is free for optional local inference."
 fi
 
 python3.12 -m venv .venv
@@ -35,4 +35,4 @@ npm --prefix web ci --no-audit --no-fund --ignore-scripts
 npm --prefix web run build
 .venv/bin/python -m api.storage
 .venv/bin/python -m adapters.inventory
-echo "Setup complete. Run make check, then make run."
+echo "Setup complete. Run make check, then make run or make tutor-run."

@@ -1,4 +1,4 @@
-# Magyarul · Stage 0
+# Magyarul · Development status
 
 The private repository is [thebotond/magyar](https://github.com/thebotond/magyar). GitHub Actions was disabled before the first push. Keep all checks on the home PC or intended learner device. The app is available only on the host's loopback address.
 
@@ -30,6 +30,22 @@ Inspect the final revision with `git rev-parse HEAD` and repeat `make rehearse` 
 
 The earlier foundation at `545ebd0` passed a clean checkout rehearsal and remains the rollback point. It includes the original five cards. No schema migration is required for this interface.
 
+## Conversation tutor · Developmental Stage 5 work
+
+The owner prioritised an open-ended conversation interface before the planned lesson and speech stages. Chat now offers free conversation, six role-playing situations, a writing desk, configurable support and correction timing, individual review, revision and retry, accent keys, cancellation and explicit local transcript export. Scripted practice remains available without a model. Welcome, the reference index and the lesson chooser retain their existing behaviour.
+
+The optional model runs on demand in a separate authenticated llama.cpp process on port 8422, with bounded requests and recent conversational context. Model files are read by reference; the inference process is stopped when idle, cancelled or closed. No learner records, keys, speech references or weights are stored in Git.
+
+**Development probe on the home PC.** All three existing GGUF candidates returned structured responses to four synthetic examples using the same tutor prompt. This small, non-blinded comparison is for implementation only.
+
+| Candidate | Cold reply | Warm replies | Observed limitations |
+| --- | ---: | ---: | --- |
+| Qwen3.5 9B Q6_K | 7.05 s | 2.27–4.82 s | Missed the plural-after-numeral error |
+| Qwen3.8 27B UD-Q6_K | 20.59 s | 8.05–11.53 s | Proposed a noun without the required accusative ending |
+| Gemma 4 31B IT Q5_K_M | 27.83 s | 7.29–12.54 s | Corrected the sampled numeral error and accepted the correct alternative word order |
+
+Gemma is the provisional default on the dual-GPU PC. The sample is too small to establish overall quality. During the initial live browser smoke test it briefly confused the tutor's role and misspelled a word; it corrected the numeral error and answered the follow-up coherently. Further probe work showed that even a well-formed reply can drop an accusative ending, so the prompt now reinforces case preservation and role separation. Treat all generated corrections as drafts. The planned held-out evaluation, independent Hungarian language review, source/rights sign-off, learner-device acceptance, audio, persistent profiles, independent scoring and earlier stage gates remain outstanding. Do not mark Stage 5 passed or tag it as a qualified release.
+
 ## Next task
 
-Begin the first guided lesson, **A pékségben**, inside Lessons. Prepare the factual brief, independent drafts, approved fixed audio and the correction for a plural noun after a numeral. Keep the welcome page independent of course progress.
+Qualify the tutor using the planned held-out cases and a competent language reviewer. In parallel with that milestone, return to the earlier guided lesson stage with **A pékségben** and its factual brief, independent drafts and approved fixed audio. Keep the welcome page independent of course progress.
