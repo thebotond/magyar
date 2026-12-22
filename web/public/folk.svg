@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" fill="#fff0cb">
+  <defs>
+    <path id="petal" d="M0 0C-8-4-9-16 0-17 9-16 8-4 0 0"/>
+    <g id="bloom" fill="#e95639">
+      <use href="#petal"/><use href="#petal" transform="rotate(60)"/>
+      <use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+      <circle r="7" fill="#fff0cb"/><circle r="3.5" fill="#eaa644"/>
+    </g>
+    <g id="tulip">
+      <path fill="#ec5437" d="M0 0Q-36-1-37-45-23-40-16-28-17-44 0-66 17-44 16-28 23-40 37-45 36-1 0 0"/>
+      <path d="M0-6Q-23-9-27-30-20-22-10-18-12-33 0-49 12-33 10-18 20-22 27-30 23-9 0-6"/>
+      <path fill="#e95639" d="M0-11Q-9-21 0-37 9-21 0-11"/>
+    </g>
+    <path id="leaf" d="M0 0Q-7-19-36-20-24-1 0 0"/>
+    <path id="star" fill="#efa944" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9"/>
+    <g id="side">
+      <g fill="none" stroke="#9ac696" stroke-width="3" stroke-linecap="round">
+        <path d="M220 293C167 258 98 304 47 257Q23 235 37 207"/>
+        <path d="M220 202C213 184 212 133 179 113"/>
+        <path d="M116 141Q76 137 70 98"/>
+        <path d="M220 160Q197 109 135 98"/>
+        <path d="M183 279Q147 270 131 254"/>
+      </g>
+      <g fill="#8fbe91">
+        <use href="#leaf" transform="translate(204 284) rotate(14) scale(1.2)"/>
+        <use href="#leaf" transform="translate(186 279) rotate(-62) scale(1.1)"/>
+        <use href="#leaf" transform="translate(135 280) rotate(-52)"/>
+        <use href="#leaf" transform="translate(98 278) rotate(-39) scale(.85)"/>
+        <use href="#leaf" transform="translate(67 270) rotate(15) scale(.86)"/>
+        <use href="#leaf" transform="translate(56 264) rotate(-23) scale(.74)"/>
+        <use href="#leaf" transform="translate(37 245) rotate(23) scale(.77)"/>
+        <use href="#leaf" transform="translate(219 234) rotate(28) scale(1.12)"/>
+        <use href="#leaf" transform="translate(218 248) rotate(-9) scale(.94)"/>
+        <use href="#leaf" transform="translate(210 144) rotate(36) scale(.8)"/>
+        <use href="#leaf" transform="translate(195 122) rotate(17) scale(.77)"/>
+        <use href="#leaf" transform="translate(154 103) rotate(32) scale(.88)"/>
+        <use href="#leaf" transform="translate(87 130) rotate(-10) scale(.75)"/>
+        <use href="#leaf" transform="translate(95 133) rotate(51) scale(.8)"/>
+      </g>
+      <use href="#bloom" transform="translate(133 98) scale(.76)"/>
+      <use href="#tulip" transform="translate(71 104) rotate(-33) scale(.56)"/>
+      <use href="#bloom" transform="translate(37 204) scale(.67)"/>
+      <use href="#bloom" transform="translate(135 253) scale(.58)"/>
+      <use href="#star" x="105" y="64"/>
+      <use href="#star" x="177" y="50"/>
+      <use href="#star" x="31" y="139"/>
+      <use href="#star" x="92" y="313"/>
+      <use href="#star" x="190" y="318"/>
+      <g fill="#efac48">
+        <circle cx="64" cy="292" r="3"/><circle cx="147" cy="308" r="3"/>
+        <circle cx="164" cy="73" r="3"/><circle cx="76" cy="156" r="3"/>
+        <circle cx="198" cy="225" r="3"/><circle cx="57" cy="234" r="3"/>
+        <circle cx="144" cy="39" r="2.5"/><circle cx="100" cy="93" r="2.5"/>
+        <circle cx="39" cy="112" r="2.5"/>
+      </g>
+      <!-- A pair of songbirds facing the central blossom. -->
+      <path fill="none" stroke="#efac48" stroke-width="3.5" stroke-linecap="round"
+        d="M117 233l-7 32 9 5M103 229l-9 30 7 5"/>
+      <path fill="#ed5a3e" d="M155 147c-32-5-25-24-15-14q0-20 10-13 5 5 5 15 8-16 14-8 2 10-14 20"/>
+      <path fill="#efac48" d="M177 157l23 7-23 7"/>
+      <path d="M15 159q21-7 61 16c32 17 45 1 54-18 15-30 53-19 54 7
+        2 30-4 51-31 66-48 25-77-9-90-26l-32-15 19-2Q24 176 15 159Z"/>
+      <path fill="#ed5a3e" d="M25 166q23-1 51 15 19 10 38 2-24 21-56 2l6-1q-28-6-39-18"/>
+      <path fill="#155345" d="M62 197q29 10 58-10 21-14 30 0 13 22-12 35-32 17-76-25"/>
+      <path fill="#ed5a3e" d="M77 202q17 21 44 20 19 0 24-15 6-27-19-13-19 14-49 8"/>
+      <path d="M87 205q34 12 53-6-14 24-53 6"/>
+      <circle cx="163" cy="159" r="7" fill="#134e41"/><circle cx="165" cy="157" r="2"/>
+      <path d="M149 166q9 15 31 10" stroke="#155345" stroke-width="2.5" fill="none"/>
+      <use href="#bloom" transform="translate(166 193) scale(.49)"/>
+      <circle cx="154" cy="181" r="2.4" fill="#d88e27"/>
+      <circle cx="164" cy="184" r="2.4" fill="#d88e27"/>
+      <circle cx="175" cy="184" r="2.4" fill="#d88e27"/>
+    </g>
+  </defs>
+  <path stroke="#a2cb9c" stroke-width="4" d="M220 92v210"/>
+  <use href="#side"/><use href="#side" transform="translate(440 0) scale(-1 1)"/>
+  <use href="#tulip" transform="translate(220 104) scale(1.15)"/>
+  <use href="#bloom" transform="translate(220 187) scale(.82)"/>
+  <use href="#bloom" x="220" y="293"/>
+  <use href="#star" x="220" y="331"/>
+</svg>
