@@ -12,7 +12,7 @@ for (const width of [360, 640, 1320]) {
     page.on('pageerror', err => errors.push(err.message))
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
-      if (url.origin === baseURL && !url.pathname.startsWith('/api/')) return route.continue()
+      if (url.origin === baseURL && (!url.pathname.startsWith('/api/') || url.pathname === '/api/v1/chat/status')) return route.continue()
       requests.push(url.href)
       return route.abort()
     })
@@ -100,12 +100,13 @@ test('scripted chat handles typing, suggestions, reset and navigation without se
     const url = new URL(req.url())
     const known = /^\/(?:|(?:sections|tulip|folk|sprig|stitches)\.svg|assets\/[\w-]+\.(?:js|css|woff2))$/
     if (url.origin === baseURL && !url.search && req.method() === 'GET' &&
-        !req.postData() && known.test(url.pathname)) return route.continue()
+        !req.postData() && (known.test(url.pathname) || url.pathname === '/api/v1/chat/status')) return route.continue()
     sent.push(req.method() + ' ' + url.pathname)
     return route.abort()
   })
   await page.routeWebSocket('**/*', ws => { sent.push('socket'); ws.close() })
   await page.goto('/#/chat')
+  await exact(page, 'button', 'Scripted practice').click()
   const box = page.getByRole('textbox')
   await box.fill('Nem olvasok.')
   await box.press('Enter')
@@ -124,6 +125,7 @@ test('scripted chat handles typing, suggestions, reset and navigation without se
   await exact(page, 'button', 'Kicsit fáradt vagyok.').click()
   await page.locator('.brand').click()
   await exact(page, 'link', 'Chat').click()
+  await exact(page, 'button', 'Scripted practice').click()
   await expect(page.locator('.messages .mine')).toHaveCount(0)
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([])
   expect(sent).toEqual([])

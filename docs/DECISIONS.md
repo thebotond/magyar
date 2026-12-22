@@ -17,6 +17,14 @@
 - The reference index is a set of linked factual records. The English notes and Hungarian key words are drafts. Article pairs, voice review, assessed activities and live models still follow the existing stage gates.
 - The illustration is original, inspired by Hungarian floral and bird motifs. It makes no claim to reproduce a particular community’s textile. The guide links to sources and uses original annotations. No external images, audio, films or recipe text are bundled.
 
+## 22 December 2026 · Conversation priority
+
+- Implement the owner's requested written local LLM interaction early. Keep the Stage 5 qualification gate open and retain the previous Stage 0 rollback point.
+- Use a separately owned, lazy llama.cpp process. Refuse an occupied port or GPUs that already have a compute workload, and never use Research OS endpoints. No model downloads or cloud fallback.
+- Select Gemma 4 31B as a provisional default after the synthetic development comparison. Keep the two Qwen profiles configurable. Structured replies and exact-text correction checks constrain the model's output but cannot establish linguistic quality.
+- Keep recent context in the browser only and permit intentional transcript export. Cancel abandoned work and unload on idle. No model-based grading or learner profiles; keep the original scripted dialogue available.
+- Enable the tutor explicitly with `make tutor-run`. All automated regression checks use fixtures and disposable storage; model probes and the live browser smoke test use synthetic input only.
+
 ## Later stages
 
 Begin S1 with the bakery brief on pp. 3–4. Keep the exercise answers and marking on the server. Write the English and Hungarian materials independently from a shared factual brief, and leave them in draft until reviewed. Use approved fixed audio and scripted turns before live models. Store first attempts and retries separately, deduplicate interrupted submissions and test resume after restart.

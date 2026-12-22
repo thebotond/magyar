@@ -1,7 +1,8 @@
-"""One loopback origin. No model imports or learner endpoints in the starter page."""
+"""Serve the loopback interface, unscored practice and optional local tutor."""
 
 import json
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -9,6 +10,8 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from adapters.tutor import LocalTutor
+from api.chat import routes
 from api.storage import ROOT, ready
 
 
@@ -19,8 +22,20 @@ def port() -> int:
     return value
 
 
-def create_app(db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421) -> FastAPI:
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+def create_app(
+    db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421,
+    tutor: LocalTutor | None = None,
+) -> FastAPI:
+    tutor = tutor or LocalTutor()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        try:
+            yield
+        finally:
+            await tutor.close()
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     origin = f"http://127.0.0.1:{app_port}"
     deck = json.loads((ROOT / "content/greetings.v1.json").read_text(encoding="utf-8"))
@@ -51,7 +66,7 @@ def create_app(db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421) ->
                 "practice": "ready" if page else "unavailable",
                 "lessons": "not_installed",
                 "storage": "ready" if storage else "unavailable",
-                "tutor": "disabled",
+                "tutor": tutor.status()["state"],
                 "speech": "disabled",
             },
             status_code=200 if ok else 503,
@@ -62,5 +77,6 @@ def create_app(db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421) ->
         # Public, unscored examples only. No assessment keys in this file.
         return deck
 
+    app.include_router(routes(tutor, origin))
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app
