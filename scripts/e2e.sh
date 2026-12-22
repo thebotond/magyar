@@ -5,4 +5,4 @@ export PLAYWRIGHT_BROWSERS_PATH="${XDG_CACHE_HOME:-$HOME/.cache}/magyarul/browse
 MAGYARUL_TEST_DATA=$(mktemp -d)
 export MAGYARUL_TEST_DATA
 trap 'rm -rf -- "$MAGYARUL_TEST_DATA"' EXIT
-npm --prefix web run e2e
+npm --offline --prefix web run e2e

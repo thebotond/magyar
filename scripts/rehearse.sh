@@ -7,6 +7,10 @@ if [[ -n $(git status --porcelain) || -n $(git ls-files -ci --exclude-standard) 
     echo "Use a clean checkout with no ignored files tracked." >&2
     exit 1
 fi
+if git grep -IlE 'BEGIN (OPENSSH|RSA|EC|DSA|ENCRYPTED)? ?PRIVATE KEY|gh[pours]_[[:alnum:]]{36,}|github_pat_[[:alnum:]_]{70,}' -- .; then
+    echo "Review potential credentials in the listed paths before continuing." >&2
+    exit 1
+fi
 commit=$(git rev-parse HEAD)
 temp=$(mktemp -d)
 trap 'rm -rf -- "$temp"' EXIT
