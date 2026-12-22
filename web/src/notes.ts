@@ -1,0 +1,21 @@
+// English draft annotations to the linked sources. No full reading editions in S0.
+export const notes: Record<string, string> = {
+  budapest: 'Stand on the Buda side of the Danube and imagine looking down from Castle Hill. Across the river, the land flattens out into Pest.',
+  holloko: 'At the heart of this Palóc village are a church and old farmhouses. Look up the hillside for the ruins of the castle.',
+  hortobagy: 'Generations of herders and their grazing animals have shaped these open grasslands on the Great Hungarian Plain.',
+  pannonhalma: 'Benedictine monks settled on this hill in 996. The abbey and its school still share the hilltop.',
+  kingdom: 'Stephen I was the first king of Hungary. In Hungarian his name comes after his title of sainthood, Szent István.',
+  '1848': 'The revolutionaries called for a free press. In the Hungarian National Museum, a printing press stands beneath their Twelve Points.',
+  '1956': 'On the first evening of the revolution, demonstrators pulled down the statue of Stalin in Budapest. The National Museum displays one of its hands.',
+  '1989': 'In 1989 Hungary opened its border with Austria to East Germans. A piece of the old barbed wire is on display in the National Museum.',
+  buso: 'In Mohács, a winter farewell fills the streets with masked figures called busók. Some arrive by boat on the Danube.',
+  tanchaz: 'At a táncház you can join the dancing. The dance-house tradition brings learning the steps together with folk music.',
+  matyo: 'Look for flowers in the embroidery of the Matyó community around Mezőkövesd. The patterns also appear on decorated objects.',
+  majalis: 'Pál Szinyei Merse painted himself into this picnic. Look for the man lying on his stomach with his back to us.',
+  nepdalok: 'Béla Bartók and Zoltán Kodály both contributed to this set of Hungarian folk songs. The Budapest Music Center credits the first ten settings to Bartók.',
+  vuk: 'Attila Dargay’s animated film follows an orphaned fox cub. The title is the little fox’s name.',
+  gulyas: 'The word leves tells you that Hungarian gulyásleves is a soup. Look for paprika, onions and diced potatoes in the pot.',
+  paprikas: 'In this version of chicken paprikash, the chicken comes with a paprika and soured cream sauce and little dumplings called nokedli.',
+  pogacsa: 'In this recipe, grated cheese goes into the dough and a second helping melts on top of each little savoury pastry.',
+  palacsinta: 'For a sweet filling, spread apricot jam over a thin pancake and roll it up. What would you put in yours?',
+}

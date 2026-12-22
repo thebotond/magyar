@@ -1,0 +1,115 @@
+.deck { width: min(100%, 60rem); margin-inline: auto }
+.deck .back { margin-bottom: 1rem }
+.deck .intro { gap: 1rem; margin: .5rem 0 1.875rem; align-items: baseline }
+.deck h1 { font: 620 clamp(2rem, 4vw, 3.25rem)/1.12 var(--display); letter-spacing: -.045em }
+.deck .count { color: #43675b; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums }
+.deck .intro { display:flex; justify-content:space-between }
+.deck .paper, .deck .waiting {
+  border: 1px solid #d8d3c1;
+  border-radius: 1.4rem;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #e6dfcd, 0 12px 32px -18px #473c1c45;
+}
+.deck .paper { display: grid; grid-template-columns: 45% 55%; overflow: hidden }
+.deck .art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background-color: #124b3e;
+  padding: 1.65rem 1.15rem;
+}
+.deck .art::before {
+  content: '';
+  position: absolute;
+  inset: .8rem;
+  border: 1px dashed #f8e8b777;
+  border-radius: .85rem;
+}
+.deck .art img { width: 100%; display: block }
+.deck .waiting { text-align: center; padding: 3rem 1rem }
+.deck .waiting p { margin-bottom: 1.5rem }
+.deck .study {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem 3rem;
+  min-height: 24.5rem;
+  text-align: center;
+  container-type: inline-size;
+}
+.deck .copy {
+  min-height: 13.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 1.4rem;
+}
+.deck .face {
+  display: inline-flex; align-items: center; gap: .9rem; margin: 0 0 1.2rem;
+  color: var(--paprika); text-transform: uppercase; font: 800 .78rem var(--body); letter-spacing: .15em;
+}
+.deck .face::after, .deck .face::before {
+  content: '';
+  width: .42rem;
+  height: .42rem;
+  background: #cf8a29;
+  transform: rotate(45deg);
+}
+.deck h2 { font: 630 clamp(2.2rem, 17cqi, 5rem)/1.08 var(--display); letter-spacing: -.042em }
+.deck h2[lang=en] { font-size: clamp(1.8rem, 11cqi, 3.5rem) }
+.deck .copy p { margin-top: .875rem; max-width: 21rem; color: #456157; line-height: 1.45 }
+.deck .action {
+  padding: .9rem 1.5rem;
+  color: white;
+  background: var(--paprika);
+  border-radius: .8rem;
+  min-width: 12.5rem;
+  min-height: 3.35rem;
+}
+.deck .action:hover { background: #982e1c }
+.deck nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 1.6rem 0;
+}
+.deck nav button:hover { color: var(--paprika) }
+.deck nav button { min-height: 2.75rem; border-radius: .5rem }
+.deck nav > button:first-child { justify-self: start }
+.deck nav > button:last-child { justify-self: end }
+.deck .dots { display: flex }
+.deck .dots button { width: 1.65rem }
+.deck .dots button::before {
+  content: '';
+  width: .625rem;
+  height: .625rem;
+  border-radius: 50%;
+  background-color: #c2cabc;
+}
+.deck .dots button[aria-current]::before { background: var(--paprika); width: .88rem; height: .88rem }
+.deck .dots button:hover::before { background: var(--evergreen) }
+.deck footer { text-align: center; color: #52695d; font-size: .875rem }
+@media (max-width: 46rem) {
+  .deck .intro { margin-bottom: 1.25rem; gap: .7rem }
+  .deck .face { font-size: .72rem }
+  .deck .count { font-size: .9rem }
+  .deck h1 { font-size: clamp(1.56rem, 6vw, 2.1rem) }
+  .deck .paper { display: block; border-radius: 1.1rem }
+  .deck .art { padding: .5rem; height: clamp(8rem, 23svh, 12rem) }
+  .deck .art img { height: 100%; position: absolute; object-fit: contain }
+  .deck .art::before { inset: .55rem; border-radius: .62rem }
+  .deck .study { min-height: 16rem; padding: 1.4rem .875rem 1.7rem }
+  .deck .copy { min-height: 11rem; padding-bottom: 1rem }
+  .deck .copy p { margin-top: .6rem; font-size: .96rem }
+  .deck .face { margin-bottom: .75rem }
+  .deck nav { margin: .9rem 0 1.2rem }
+  .deck nav > button { gap: .3rem; font-size: .9rem }
+  .deck .dots button { width: 1.5rem }
+}
+@media (max-width: 23rem) {
+  .deck nav { grid-template-columns: 1fr 1fr; margin-top: .35rem; row-gap: 0 }
+  .deck .dots { grid-row: 1; grid-column: 1 / span 2; justify-content: center }
+  .deck .intro { align-items: center }
+}

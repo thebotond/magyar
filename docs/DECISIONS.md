@@ -9,6 +9,14 @@
 5. **Model-free by default.** This build only inspects local paths. The inventory reports presence, optional missing components and requested digests. The tutor and speech engine stay disabled. A header or hash alone cannot qualify a model. Keep the existing model store read-only and avoid duplicate downloads.
 6. **Local evidence.** Install locked Python wheels and npm packages during setup. Keep browser installation explicit. Exercise the app with external requests intercepted. Keep raw logs and model fingerprints private. No learner material goes to a hosted model.
 
+## 22 December 2026 · Owner revision to the interface
+
+- Use the owner’s existing private repository `thebotond/magyar`. The app name and home directory remain Magyarul and `~/magyarul`. Actions was disabled before uploading the verified foundation.
+- The front page is a welcome with seven choices. Do not start an exercise, select a task or request the card deck on arrival. Keep the original birds and tulip icon. The illustrated links remain legible in English and Hungarian.
+- Use same-origin hash links so a copied address or a refresh opens the intended topic without server-side rewrites. Store only the interface setting in browser storage. Chat state belongs to the mounted page and expires when the learner leaves it.
+- The reference index is a set of linked factual records. The English notes and Hungarian key words are drafts. Article pairs, voice review, assessed activities and live models still follow the existing stage gates.
+- The illustration is original, inspired by Hungarian floral and bird motifs. It makes no claim to reproduce a particular community’s textile. The guide links to sources and uses original annotations. No external images, audio, films or recipe text are bundled.
+
 ## Later stages
 
 Begin S1 with the bakery brief on pp. 3–4. Keep the exercise answers and marking on the server. Write the English and Hungarian materials independently from a shared factual brief, and leave them in draft until reviewed. Use approved fixed audio and scripted turns before live models. Store first attempts and retries separately, deduplicate interrupted submissions and test resume after restart.
