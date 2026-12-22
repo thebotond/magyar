@@ -83,7 +83,7 @@ async def test_origin_and_bounds(demo):
     ]:
         r = await client.post("/api/v1/chat", json=invalid, headers={"Origin": ORIGIN})
         assert r.status_code == 422 and "secret" not in r.text
-    r = await client.post("/api/v1/chat", json={"message": "x"*24001}, headers={"Origin": ORIGIN})
+    r = await client.post("/api/v1/chat", json={"message": "x"*40001}, headers={"Origin": ORIGIN})
     assert r.status_code == 413
 
 
@@ -97,6 +97,8 @@ def test_delayed_feedback(feedback):
 
 
 def test_correction_grounding_and_bad_json():
+    fenced = "```json\n" + json.dumps(EXAMPLE) + "\n```"
+    assert validate_reply(fenced, TutorRequest(**REQ)).correction.original == "pogácsákat"
     with pytest.raises(ValueError):
         validate_reply(json.dumps(EXAMPLE), TutorRequest(message="Jó napot!"))
     with pytest.raises(ValueError):
@@ -237,3 +239,16 @@ async def test_idle_release(monkeypatch):
     monkeypatch.setattr(model, "_stop", stop)
     await model._expire()
     assert stopped and not model.gate.locked()
+
+
+def test_vowel_length_reference_and_response_preferences():
+    for message in ("Explain the difference between long and short vowels.",
+                    "Mi a rövid és hosszú magánhangzók közötti különbség?",
+                    "Explain Hungarian vowel length."):
+        concise = messages(TutorRequest(message=message, response_length="concise"))[0]["content"]
+        detailed = messages(TutorRequest(message=message, response_length="detailed"))[0]["content"]
+        assert "tör (breaks) / tőr (dagger)" in concise
+        assert "15–45 Hungarian words" in concise
+        assert "80–180 Hungarian words" in detailed
+        assert "identical spellings are not minimal pairs" in detailed
+    assert "verified minimal pairs" not in messages(TutorRequest(message="Szia!"))[0]["content"]

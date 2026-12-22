@@ -10,8 +10,12 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from adapters.speech import SpeechEngine
 from adapters.tutor import LocalTutor
 from api.chat import routes
+from api.profiles import ProfileStore
+from api.profiles import routes as profile_routes
+from api.speech import routes as speech_routes
 from api.storage import ROOT, ready
 
 
@@ -24,9 +28,11 @@ def port() -> int:
 
 def create_app(
     db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421,
-    tutor: LocalTutor | None = None,
+    tutor: LocalTutor | None = None, speech: SpeechEngine | None = None,
 ) -> FastAPI:
     tutor = tutor or LocalTutor()
+    speech = speech or SpeechEngine()
+    profiles = ProfileStore(db)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -47,9 +53,9 @@ def create_app(
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
-            "base-uri 'none'; form-action 'none'"
+            "base-uri 'none'; form-action 'none'; media-src 'self' blob:"
         )
-        response.headers["Permissions-Policy"] = "microphone=(), camera=(), geolocation=()"
+        response.headers["Permissions-Policy"] = "microphone=(self), camera=(), geolocation=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
@@ -67,7 +73,7 @@ def create_app(
                 "lessons": "not_installed",
                 "storage": "ready" if storage else "unavailable",
                 "tutor": tutor.status()["state"],
-                "speech": "disabled",
+                "speech": "ready" if any(speech.status().values()) else "disabled",
             },
             status_code=200 if ok else 503,
         )
@@ -78,5 +84,7 @@ def create_app(
         return deck
 
     app.include_router(routes(tutor, origin))
+    app.include_router(speech_routes(speech, origin))
+    app.include_router(profile_routes(profiles, origin))
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app

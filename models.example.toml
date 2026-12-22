@@ -23,3 +23,7 @@ path = "~/.local/share/magyarul/models/hu_HU-anna-medium.onnx"
 [[candidate]]
 id = "piper-imre"
 path = "~/.local/share/magyarul/models/hu_HU-imre-medium.onnx"
+
+[[candidate]]
+id = "gemma-4-26b-a4b-qat-q4"
+path = "~/.local/share/magyarul/models/gemma-4-26B_q4_0-it.gguf"

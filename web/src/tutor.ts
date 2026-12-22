@@ -1,15 +1,17 @@
 export type Mode = 'free' | 'guided' | 'writing'
 export type Support = 'english' | 'hungarian' | 'none'
 export type Feedback = 'immediate' | 'after' | 'on_request'
+export type ModelChoice = 'automatic' | 'fast' | 'large'
+export type ResponseLength = 'concise' | 'balanced' | 'detailed'
 export type Level = 'beginner' | 'elementary' | 'intermediate'
 export type Scene = 'bakery' | 'introductions' | 'restaurant' | 'travel' | 'home' | 'shopping'
 export type Turn = { role: 'user' | 'assistant'; text: string }
 export type Correction = { original: string; revised: string; explanation: string; kind: 'error' | 'alternative' }
 export type Reply = { reply_hu: string; help_text: string | null; correction: Correction | null; suggestions: string[] }
-export type Exchange = { message: string; reply: Reply; support: Support }
-export interface Settings { mode: Mode; scene: Scene; level: Level; support: Support; feedback: Feedback }
+export type Exchange = { message: string; reply: Reply; support: Support; review?: {reply: Reply; support: Support} | null }
+export interface Settings { mode: Mode; scene: Scene; level: Level; support: Support; feedback: Feedback; response_length: ResponseLength; model_choice: ModelChoice }
 export const defaults: Settings = {
-  mode: 'free', scene: 'introductions', level: 'beginner', support: 'english', feedback: 'immediate',
+  mode: 'free', scene: 'introductions', level: 'beginner', support: 'english', feedback: 'immediate', response_length: 'balanced', model_choice: 'automatic',
 }
 
 export function context(exchanges: Exchange[], message: string): Turn[] {
@@ -18,7 +20,7 @@ export function context(exchanges: Exchange[], message: string): Turn[] {
   const history: Turn[] = []
   for (const pair of exchanges.slice(-6).reverse()) {
     const cost = pair.message.length + pair.reply.reply_hu.length
-    if (size + cost > 4600) break
+    if (size + cost > 7000) break
     history.unshift({ role: 'user', text: pair.message }, { role: 'assistant', text: pair.reply.reply_hu })
     size += cost
   }

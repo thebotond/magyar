@@ -48,6 +48,14 @@ Gemma is the provisional default on the dual-GPU PC. The sample is too small to 
 
 The local regression suite now includes 22 Python tests, 11 UI unit tests and 24 Chromium/Firefox tests, including request-scoped cancellation, invalid origins, busy GPU recovery, same-origin traffic, delayed feedback, transcript export and rollback to scripted practice. A live browser smoke test uses synthetic bakery dialogue only. Explicit cancellation sends a random request ID back to the loopback app so it can stop its own active inference process even when browser fetch cancellation does not propagate.
 
+## Voice, response latency and learner history · Developmental work
+
+The owner requested male and female speech, local microphone transcription, spoken sessions, pronunciation support, persistent learner profiles and formal evaluation. The voice and profile functions are implemented with explicit consent; the welcome and cultural index are unchanged. Completed conversations and review feedback are stored only for selected local profiles in the separate learner database. Guest remains unsaved. The original database requires no migration.
+
+A pinned 26B A4B Gemma QAT candidate was downloaded into Magyarul's own directory and provisionally selected for lower latency. The final 80 synthetic case development evaluation returned 78 structured responses, with 22/40 exact error corrections and 19/20 valid inputs accepted (one failed structural validation). Warm median latency was 1.928 seconds. All 20 open questions received structured replies but their linguistic accuracy requires independent review. This is insufficient to qualify the model as a reliable autonomous language teacher. The new model choice and adaptive length controls expose a trade-off; the larger existing Gemma remains available. The synthetic speech benchmark favoured turbo over medium (15 vs 18 word edits over 46 reference words). The recogniser's output is editable, and pronunciation comparisons are word-level approximations only.
+
+See [voice provenance, evaluation method, and results](SPEECH_AND_EVALUATION.md). The local check includes 28 Python tests, 11 UI unit tests and 28 Chromium/Firefox tests. A real browser microphone smoke test used synthetic Piper speech with explicit opt-in. Both voices created valid audio; profile isolation and resume were tested with disposable data. Independent human language and pronunciation review, learner-device testing, authenticated remote access, independent scoring and earlier lesson stages remain outstanding. No qualified stage tag was created.
+
 ## Next task
 
-Qualify the tutor using the planned held-out cases and a competent language reviewer. In parallel with that milestone, return to the earlier guided lesson stage with **A pékségben** and its factual brief, independent drafts and approved fixed audio. Keep the welcome page independent of course progress.
+Obtain qualified review and independently held-out Hungarian evaluation; return to **A pékségben**, with reviewed factual materials, audio and independent exercise scoring. Keep the welcome page independent of course progress.

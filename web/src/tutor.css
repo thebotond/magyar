@@ -54,3 +54,34 @@
   .accent-keys { flex-basis:100% }
   .compose .action { margin-left:auto }
 }
+.learner-panel { margin-bottom:1rem; padding:.8rem 1rem; min-width:0 }
+.learner-panel summary,.voice-settings summary,.practice-box summary { cursor:pointer; font-weight:700; color:var(--evergreen) }
+.learner-panel summary .muted { float:right; font-weight:500; overflow-wrap:anywhere; max-width:50% }
+.learner-body { display:grid; gap:.8rem; margin-top:.8rem }
+.learner-body .muted,.voice-box .muted,.voice-settings .muted { font-size:.82rem; line-height:1.45 }
+.learner-create,.history-actions,.voice-toolbar { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.learner-create input { flex:1; min-width:9rem; border:1px solid #a0b6a4; border-radius:.5rem; padding:.65rem; background:#fffdf6; font:inherit; color:var(--ink) }
+.learner-create .action { font-size:.85rem }
+.history-list { list-style:none; display:grid; gap:.45rem; margin:0; padding:0; max-height:15rem; overflow:auto }
+.history-list li { display:flex; gap:.5rem; justify-content:space-between; border-bottom:1px solid var(--line); padding:.3rem }
+.history-list li button:first-child { text-align:left; overflow-wrap:anywhere; min-width:0 }
+.history-list small { display:block; font-size:.73rem; color:var(--muted); margin-top:.2rem }
+.history-list [aria-current=true] { color:var(--paprika); font-weight:700 }
+.voice-settings { grid-column:1/-1; padding:.5rem 0; border-top:1px solid var(--line) }
+.voice-settings > label { margin-top:.55rem }
+.voice-check { display:flex; gap:.45rem; align-items:flex-start; font-size:.83rem; line-height:1.4; color:var(--muted) }
+.voice-check input { flex-shrink:0; accent-color:var(--evergreen); margin:.15rem 0 0 }
+.voice-box { display:grid; gap:.5rem; margin:.7rem 0; min-width:0 }
+.voice-box:empty { display:none }
+.voice-button { border:1px solid #a4baa7; padding:.42rem .7rem; border-radius:1rem; color:var(--evergreen); font-size:.85rem; background:#fffdf6 }
+.voice-button:hover { background:#edf2e5 }
+.voice-toolbar .text-button { font-size:.8rem }
+.practice-box { border:1px solid var(--line); background:#f9f5e9; border-radius:.6rem; padding:.7rem; min-width:0 }
+.practice-box[open] { display:grid; gap:.6rem }
+.practice-box textarea { width:100%; font:inherit; background:#fff; border:1px solid #a4b5a6; border-radius:.45rem; padding:.5rem; color:var(--ink) }
+.pronunciation-result { display:grid; gap:.45rem; overflow-wrap:anywhere }
+.word-alignment { display:flex; flex-wrap:wrap; gap:.3rem }
+.word-alignment span { padding:.25rem .45rem; border-radius:.35rem; border:1px solid #cbbca6 }
+.word-match { background:#e3eddf; color:#174d36 }
+.word-different,.word-missing,.word-extra { background:#f9e5db; color:#8e3b28 }
+@media(max-width:47rem){.learner-panel summary .muted{float:none;display:block}.learner-create .action{width:100%}}

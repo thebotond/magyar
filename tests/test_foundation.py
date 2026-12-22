@@ -64,7 +64,7 @@ async def test_no_cross_origin_or_private_files(demo):
     assert (await client.get("/", headers={"Origin": "http://127.0.0.1:8422"})).status_code == 403
     for private in ("/.env", "/openapi.json"):
         assert (await client.get(private)).status_code == 404
-    assert "microphone=()" in (await client.get("/")).headers["permissions-policy"]
+    assert "microphone=(self)" in (await client.get("/")).headers["permissions-policy"]
 
 
 @pytest.mark.anyio
@@ -109,7 +109,7 @@ def test_no_checkout_data_or_inference_port(monkeypatch):
 def test_missing_models_in_empty_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     result = inventory(ROOT / "models.example.toml")
-    assert len(result) == 5
+    assert len(result) == 6
     assert all(line.endswith("missing (optional)") for line in result)
     assert list(tmp_path.iterdir()) == []
 

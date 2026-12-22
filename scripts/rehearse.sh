@@ -19,14 +19,14 @@ cd "$temp/source"
 git checkout --quiet --detach "$commit"
 echo "Testing local candidate $commit"
 export MAGYARUL_DATA_DIR="$temp/data" MAGYARUL_MANIFEST="$PWD/models.example.toml"
-export MAGYARUL_PORT=18420 MAGYARUL_TUTOR=0
+export MAGYARUL_PORT=18420 MAGYARUL_TUTOR=0 MAGYARUL_SPEECH=0
 ./scripts/setup.sh
 sha256sum "$MAGYARUL_DATA_DIR/magyarul.sqlite3" >"$temp/storage.sha256"
 ./scripts/setup.sh
 sha256sum --check "$temp/storage.sha256"
 mkdir "$temp/empty"
 HOME="$temp/empty" .venv/bin/python -m adapters.inventory | tee "$temp/missing"
-[[ $(grep -c 'missing (optional)' "$temp/missing") == 5 ]]
+[[ $(grep -c 'missing (optional)' "$temp/missing") == 6 ]]
 make check
 ./scripts/e2e.sh
 git diff --exit-code

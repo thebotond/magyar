@@ -10,5 +10,5 @@ test('history includes recent complete pairs, no private notes', () => {
 test('history respects context budget', () => {
   const large = {...pair,message:'ő'.repeat(1200),reply:{...pair.reply,reply_hu:'ű'.repeat(1200)}}
   const history = context([large, large, large], 'á'.repeat(1200))
-  expect(history).toHaveLength(2)
+  expect(history).toHaveLength(4)
 })
