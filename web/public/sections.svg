@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <g id="flower">
+      <path fill="#c93e28" d="M0-6C-4-14-13-8-8-2-18-1-13 9-6 6-6 15 6 15 6 6 13 9 18-1 8-2 13-8 4-14 0-6"/>
+      <circle r="4" fill="#fff0cb"/><circle r="2" fill="#d28428"/>
+    </g>
+    <g id="bud">
+      <path fill="#15604c" d="M-1 15h2V3h-2zm1 0q-11 0-14-10 9 0 14 10M0 15Q11 15 14 5 5 5 0 15"/>
+      <path fill="#ce402a" d="M0-16Q-6-9-5-6l-8-5Q-11 2 0 3 11 2 13-11L5-6q1-3-5-10"/>
+      <path fill="#ffde91" d="M0-10q-4 7 0 10 4-3 0-10"/>
+    </g>
+  </defs>
+  <symbol id="chat" viewBox="0 0 96 84">
+    <path fill="#ca412b" d="M60 26q32 0 32 22 0 13-13 20l4 11-18-8c-21 3-37-8-37-23q0-22 32-22"/>
+    <path d="M54 57q14 6 26-4" fill="none" stroke="#fff0d1" stroke-width="3.5" stroke-linecap="round"/>
+    <path fill="#175645" stroke="#faf6eb" stroke-width="3" d="M38 5Q3 5 3 30q0 14 13 21L9 65l23-10C54 58 72 48 72 30Q72 5 38 5"/>
+    <g fill="#ffefc6"><circle cx="21" cy="31" r="3.8"/><circle cx="38" cy="31" r="4.4"/><circle cx="55" cy="31" r="3.8"/></g>
+    <path fill="#d89932" d="M80 3q1 10 10 11-9 1-10 11-1-10-10-11Q79 13 80 3"/>
+  </symbol>
+  <symbol id="lessons" viewBox="0 0 96 84">
+    <path fill="#154c3e" d="M3 18q21-3 45 9 28-12 45-9v52q-22-2-45 7Q27 68 3 70Z"/>
+    <path stroke="#174c3f" stroke-width="3" fill="#fff2d4" d="M9 11q21-3 39 9 18-12 39-9v51q-25-1-39 10-14-11-39-10Z"/>
+    <path fill="none" stroke="#bc8a40" stroke-linecap="round" stroke-width="2.6" d="M48 22v46M57 35l19-5M57 44l19-5M57 53l12-3"/>
+    <path fill="#c73d29" d="M65 12V5h10v21l-5-4-5 6Z"/>
+    <use xlink:href="#bud" transform="translate(28 38) scale(.96)"/>
+  </symbol>
+  <symbol id="explore" viewBox="0 0 96 84">
+    <circle fill="#e3a138" cx="49" cy="33" r="20"/>
+    <path fill="#f9dc9a" d="M4 38q6-10 15-5 0-8 7-8l5 13zm64-21q7-9 11-4 7-3 13 4Z"/>
+    <path fill="#68906b" d="M1 55Q16 39 41 47q32-17 54 5v9H1Z"/>
+    <path fill="none" stroke="#184f40" stroke-width="3" d="M0 50Q14 41 20 28q28 37 56 0 5 13 20 22M6 57h84"/>
+    <path id="tower" fill="#b83d25" d="M11 61V32h2v-8h14v8h2v29h-5V44q-4-9-8 0v17zM11 21l9-7 9 7Z"/>
+    <use xlink:href="#tower" x="56"/>
+    <path stroke="#196056" stroke-width="3.3" stroke-linecap="round" fill="none" d="M7 67q9 5 19 0 10-4 20 0 10 5 20 0 10-4 21 0M24 76q9-4 21 0 11 5 21-1"/>
+  </symbol>
+  <symbol id="history" viewBox="0 0 96 84">
+    <path fill="#ce912e" d="M29 8l4-2 11 19-4 2Z"/>
+    <path fill="#ce912e" d="M25 17l18-10 2 4-18 10Z"/>
+    <path fill="#184d40" d="M10 54q1-35 38-35t38 35Z"/>
+    <path fill="none" stroke="#dba04a" stroke-width="5" d="M12 53q4-31 36-31t36 31M48 22v32"/>
+    <path fill="#bd3c28" stroke="#f5d187" stroke-width="2.5" d="M8 46l13 7 9-12 10 10 8-16 9 16 10-10 8 12 13-7-5 23H13Z"/>
+    <path fill="#edb74d" d="M11 58h74v12H11Z"/>
+    <path fill="#184d40" d="M14 61h68v6H14Z"/>
+    <path fill="#d39429" d="M6 73l4-20 2 1-2 16 5 5-7 4ZM90 73l-4-20-2 1 2 16-5 5 7 4Z"/>
+    <g fill="#ffefc9"><circle cx="20" cy="64" r="3"/><circle cx="34" cy="64" r="3"/><circle cx="62" cy="64" r="3"/><circle cx="76" cy="64" r="3"/></g>
+    <circle cx="48" cy="63" r="7" stroke="#efb349" stroke-width="3" fill="#bc3b25"/>
+  </symbol>
+  <symbol id="culture" viewBox="0 0 96 84">
+    <path fill="#c43a25" d="M48 78C42 70 5 52 5 29 5 7 31-2 48 19 65-2 91 7 91 29 91 52 54 70 48 78Z"/>
+    <path stroke="#ffde99" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5" fill="none" d="M48 69C30 54 12 45 12 29c0-17 18-22 36-1 18-21 36-16 36 1 0 16-18 25-36 40Z"/>
+    <path fill="#fff1d4" d="M48 61Q32 58 23 40q17 2 25 21m0 0q16-3 25-21-17 2-25 21M48 30q-5 6-5 9l-10-5q1 13 15 17 14-4 15-17l-10 5q0-3-5-9"/>
+    <circle cx="28" cy="27" r="4" fill="#f4b443"/><circle cx="68" cy="27" r="4" fill="#f4b443"/>
+  </symbol>
+  <symbol id="arts" viewBox="0 0 96 84">
+    <g transform="rotate(33 47 45)">
+      <path fill="#c43e28" d="M31 56c12-6-5-11 2-20q8-9 17-1c8 9-8 15 3 21q10 7 3 19-13 11-28 0-6-12 3-19"/>
+      <path fill="#eea33d" d="M36 58q5-10 1-17 5-10 10 0-4 9 1 17c13 6 3 17-6 17s-19-11-6-17"/>
+      <path fill="#174c3e" d="M40 2h5v23l1 26h-8l2-26ZM37 73h10l-3-11h-4Z"/>
+      <path stroke="#174c3e" stroke-width="3.5" stroke-linecap="round" d="M37 11h11m-12 7h12m-11 39h10M67 1v60"/>
+      <path fill="#bc3a24" d="M63 3h4v55h-4Z"/>
+      <circle fill="#135343" cx="42" cy="2" r="5"/>
+    </g>
+    <path fill="#185646" d="M13 36q-2-8 9-8V11l22-5v20q-2 7-10 5-7-6 6-9V13l-14 3v16q-2 8-13 4Z"/>
+    <use xlink:href="#flower" transform="translate(75 67) scale(.68)"/>
+  </symbol>
+  <symbol id="cuisine" viewBox="0 0 96 84">
+    <path fill="none" stroke="#195243" stroke-width="3.5" stroke-linecap="round" d="M10 42Q16 6 48 6t38 36"/>
+    <path fill="#c53d25" d="M11 38h74q-1 39-37 39T11 38"/>
+    <ellipse cx="48" cy="39" fill="#194c40" rx="40" ry="8"/>
+    <ellipse cx="48" cy="40" fill="#eaae42" rx="31" ry="4"/>
+    <path fill="none" stroke="#d68c2c" stroke-width="3.5" stroke-linecap="round" d="M35 31c-7-7 6-9 1-14M49 30c-8-7 7-10 0-18m12 18c-5-6 6-8 1-13"/>
+    <path fill="#ffe9bc" d="M48 69q-8-3-13-15l9 3 4-8 4 8 9-3q-5 12-13 15M28 51l5 8-9-3zm40 0-5 8 9-3z"/>
+  </symbol>
+</svg>
