@@ -40,6 +40,7 @@ class TutorRequest(StrictModel):
     support: Literal["english", "hungarian", "none"] = "english"
     feedback: Literal["immediate", "after", "on_request"] = "immediate"
     operation: Literal["reply", "review"] = "reply"
+    request_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | None = None
     history: list[Turn] = Field(default_factory=list, max_length=12)
     message: Message
 

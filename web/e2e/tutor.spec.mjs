@@ -70,8 +70,15 @@ test('conversation, role-play, writing, review, accents and retry at mobile widt
 
 test('cancel prevents a late reply, retains the draft, and allows scripted practice', async ({ page }) => {
   let release
+  let ident
+  let cancelled
+  await page.route('**/api/v1/chat/cancel', async route => {
+    cancelled = route.request().headers()['x-magyarul-request']
+    await route.fulfill({json:{state:'cancelled'}})
+  })
   const waiting = new Promise(resolve => {release = resolve})
   await page.route('**/api/v1/chat',async route => {
+    ident = route.request().postDataJSON().request_id
     await waiting
     await route.fulfill({json:response}).catch(()=>{})
   })
@@ -79,7 +86,9 @@ test('cancel prevents a late reply, retains the draft, and allows scripted pract
   const area = page.getByRole('textbox',{name:'Your message'})
   await area.fill('Szia!')
   await page.getByRole('button',{name:'Send',exact:true}).click()
+  await expect.poll(() => ident).toMatch(/^[0-9a-f]{32}$/)
   await page.getByRole('button',{name:'Stop',exact:true}).click()
+  await expect.poll(() => cancelled).toBe(ident)
   await expect(page.getByRole('alert')).toContainText('Reply stopped')
   release()
   await expect(area).toHaveValue('Szia!')

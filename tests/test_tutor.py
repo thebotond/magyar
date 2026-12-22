@@ -117,6 +117,39 @@ async def test_busy_fallback(demo, monkeypatch):
     assert (await client.get("/api/v1/greetings")).is_success
 
 
+@pytest.mark.anyio
+async def test_request_scoped_cancel(demo, monkeypatch):
+    client, fake = demo
+    started = asyncio.Event()
+    stopped = asyncio.Event()
+
+    async def slow(_req):
+        started.set()
+        try:
+            await asyncio.sleep(60)
+        finally:
+            stopped.set()
+    monkeypatch.setattr(fake, "reply", slow)
+    ident = "a" * 32
+    task = asyncio.create_task(client.post(
+        "/api/v1/chat", json={**REQ, "request_id": ident}, headers={"Origin": ORIGIN}
+    ))
+    await started.wait()
+    response = await client.post("/api/v1/chat/cancel", headers={
+        "Origin": ORIGIN, "X-Magyarul-Request": "b" * 32,
+    })
+    assert response.is_success and not stopped.is_set()
+    response = await client.post("/api/v1/chat/cancel", headers={
+        "Origin": "https://example.org", "X-Magyarul-Request": ident,
+    })
+    assert response.status_code == 403 and not stopped.is_set()
+    response = await client.post("/api/v1/chat/cancel", headers={
+        "Origin": ORIGIN, "X-Magyarul-Request": ident,
+    })
+    assert response.is_success and stopped.is_set()
+    assert (await task).status_code == 499
+
+
 def test_gpu_guard(monkeypatch):
     def query(cmd, **_kwargs):
         if "--query-gpu=uuid,memory.free" in cmd:

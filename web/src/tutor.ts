@@ -36,12 +36,18 @@ function isReply(value: unknown): value is Reply {
       [c.original,c.revised,c.explanation].every(x => typeof x === 'string' && !!x)))
 }
 
+export function cancelInference(requestId: string) {
+  // Separate same-origin request so stopping a browser fetch also stops server work.
+  void fetch('/api/v1/chat/cancel', { method: 'POST', keepalive: true,
+    credentials: 'same-origin', headers: {'X-Magyarul-Request': requestId} }).catch(() => {})
+}
+
 export async function ask(settings: Settings, exchanges: Exchange[], message: string,
-                          operation: 'reply' | 'review', signal: AbortSignal) {
+                          operation: 'reply' | 'review', signal: AbortSignal, requestId: string) {
   const response = await fetch('/api/v1/chat', {
     method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...settings, operation, message, history: context(exchanges, message) }),
+    body: JSON.stringify({ ...settings, operation, message, request_id: requestId, history: context(exchanges, message) }),
     signal,
   })
   const result = await response.json()

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ScriptedChat } from './ScriptedChat'
 import type { Language } from './navigation'
-import { ask, defaults, type Exchange, type Settings, type Reply, type Support } from './tutor'
+import { ask, cancelInference, defaults, type Exchange, type Settings, type Reply, type Support } from './tutor'
 import './tutor.css'
 
 const labels = {
@@ -94,6 +94,7 @@ export function Chat({ lang }: { lang: Language }) {
   const [status, setStatus] = useState('loading')
   const [model, setModel] = useState<string | null>(null)
   const active = useRef<AbortController | null>(null)
+  const activeId = useRef<string | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const log = useRef<HTMLDivElement>(null)
 
@@ -102,7 +103,10 @@ export function Chat({ lang }: { lang: Language }) {
     fetch('/api/v1/chat/status', { signal: abort.signal, cache: 'no-store' }).then(r => r.json())
       .then(data => { setStatus(data.state); setModel(data.model) })
       .catch(() => { if (!abort.signal.aborted) setStatus('unavailable') })
-    return () => { abort.abort(); active.current?.abort(); active.current = null }
+    return () => {
+      abort.abort(); if (activeId.current) cancelInference(activeId.current)
+      active.current?.abort(); active.current = null; activeId.current = null
+    }
   }, [])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
@@ -110,8 +114,9 @@ export function Chat({ lang }: { lang: Language }) {
   const update = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     setSettings(s => ({ ...s, [key]: value }))
   function cancel() {
+    if (activeId.current) cancelInference(activeId.current)
     active.current?.abort()
-    active.current = null
+    active.current = null; activeId.current = null
     setBusy(false); setError('stopped')
   }
   function reset() {
@@ -128,12 +133,13 @@ export function Chat({ lang }: { lang: Language }) {
     const message = operation === 'review' ? selected?.message : draft.trim().normalize('NFC')
     if (!message) return
     const controller = new AbortController()
-    active.current = controller
+    const requestId = crypto.randomUUID().replaceAll('-', '')
+    active.current = controller; activeId.current = requestId
     setBusy(true); setError(''); setReview(null)
-    const timer = window.setTimeout(() => controller.abort(), 185000)
+    const timer = window.setTimeout(() => { cancelInference(requestId); controller.abort() }, 185000)
     try {
       const data = await ask(settings, operation === 'review' ? exchanges.slice(0,index) : exchanges,
-                            message, operation, controller.signal)
+                            message, operation, controller.signal, requestId)
       if (active.current !== controller) return
       setModel(data.model); setStatus('ready')
       if (operation === 'review') setReview({ reply: data.reply, support: settings.support, message })
@@ -146,7 +152,7 @@ export function Chat({ lang }: { lang: Language }) {
         e instanceof Error ? e.message : 'unavailable')
     } finally {
       clearTimeout(timer)
-      if (active.current === controller) { active.current = null; setBusy(false); field.current?.focus() }
+      if (active.current === controller) { active.current = null; activeId.current = null; setBusy(false); field.current?.focus() }
     }
   }
   function typeAccent(letter: string) {

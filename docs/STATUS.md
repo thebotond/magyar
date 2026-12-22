@@ -46,6 +46,8 @@ The optional model runs on demand in a separate authenticated llama.cpp process 
 
 Gemma is the provisional default on the dual-GPU PC. The sample is too small to establish overall quality. During the initial live browser smoke test it briefly confused the tutor's role and misspelled a word; it corrected the numeral error and answered the follow-up coherently. Further probe work showed that even a well-formed reply can drop an accusative ending, so the prompt now reinforces case preservation and role separation. Treat all generated corrections as drafts. The planned held-out evaluation, independent Hungarian language review, source/rights sign-off, learner-device acceptance, audio, persistent profiles, independent scoring and earlier stage gates remain outstanding. Do not mark Stage 5 passed or tag it as a qualified release.
 
+The local regression suite now includes 22 Python tests, 11 UI unit tests and 24 Chromium/Firefox tests, including request-scoped cancellation, invalid origins, busy GPU recovery, same-origin traffic, delayed feedback, transcript export and rollback to scripted practice. A live browser smoke test uses synthetic bakery dialogue only. Explicit cancellation sends a random request ID back to the loopback app so it can stop its own active inference process even when browser fetch cancellation does not propagate.
+
 ## Next task
 
 Qualify the tutor using the planned held-out cases and a competent language reviewer. In parallel with that milestone, return to the earlier guided lesson stage with **A pékségben** and its factual brief, independent drafts and approved fixed audio. Keep the welcome page independent of course progress.
