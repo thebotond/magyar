@@ -1,119 +1,155 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/fraunces'
-import { loadCards, move, start, type Card } from './deck'
+import { initialLanguage, parseRoute, sections, titles, type Language, type Route, type Section } from './navigation'
+import { Chat } from './Chat'
+import { Guide } from './Guide'
+import { Greetings } from './Greetings'
 import './style.css'
 
-const labels = {
-  en: {
-    language: 'Interface language', heading: 'Everyday greetings', kind: 'Flashcards',
-    front: 'Hungarian', back: 'English meaning', show: 'Show meaning', hide: 'Show Hungarian',
-    next: 'Next', previous: 'Previous', of: 'of', card: 'Card', deck: 'Choose a card',
-    draft: 'Draft set · No scores are saved', retry: 'Try again', wait: 'Loading cards…',
-    error: 'The cards could not be loaded. Check the local connection and try again.',
-  },
-  hu: {
-    language: 'A felület nyelve', heading: 'Hétköznapi köszönések', kind: 'Szókártyák',
-    front: 'Magyarul', back: 'Angol jelentés', show: 'Mutasd a jelentést', hide: 'Vissza a magyarhoz',
-    next: 'Következő', previous: 'Előző', of: '/', card: 'Kártya', deck: 'Kártyaválasztás',
-    draft: 'Próbakártyák · Nincs pontozás', retry: 'Újra', wait: 'Kártyák betöltése…',
-    error: 'Nem sikerült betölteni a kártyákat. Ellenőrizd a helyi kapcsolatot, és próbáld újra.',
-  },
-}
-type Language = keyof typeof labels
-
-function Icon({ name }: { name: 'back' | 'next' | 'turn' | 'cards' }) {
-  const paths = {
-    back: 'M20 12H4m7-7-7 7 7 7',
-    next: 'M4 12h16m-7-7 7 7-7 7',
-    turn: 'M3 10a9 9 0 0 1 15-4l3 3m0-6v6h-6M21 14a9 9 0 0 1-15 4l-3-3m0 6v-6h6',
-    cards: 'M6 6 3 7a2 2 0 0 0-1 2.5l3 10a2 2 0 0 0 2.5 1.4L11 20M9 4l9-2a2 2 0 0 1 2.3 1.6L22 15a2 2 0 0 1-1.6 2.3l-9 1.6a2 2 0 0 1-2.3-1.6L7.4 6.4A2 2 0 0 1 9 4Z',
-  }
-  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-    <path d={paths[name]} />
+function Emblem({ name }: { name: Section }) {
+  return <svg className="emblem" aria-hidden="true" viewBox="0 0 96 84">
+    <use href={'/sections.svg#' + name} width="96" height="84" />
   </svg>
 }
 
-function App() {
-  const [language, setLanguage] = useState<Language>('en')
-  const [cards, setCards] = useState<Card[] | null>(null)
-  const [failure, setFailure] = useState(false)
-  const [{ index, revealed }, setPosition] = useState(start)
-  const t = labels[language]
+function Masthead({ page, lang, onLanguage }: {
+  page: Route['page']; lang: Language; onLanguage: (l: Language) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const header = useRef<HTMLElement>(null)
+  const t = titles[lang]
+  const hu = lang === 'hu'
 
-  function reload() {
-    setFailure(false)
-    loadCards().then(setCards).catch(() => setFailure(true))
-  }
-  useEffect(reload, [])
   useEffect(() => {
-    document.documentElement.lang = language === 'hu' ? 'hu' : 'en-GB'
-    document.title = t.heading + ' · Magyarul'
-  }, [language, t])
-
-  const count = cards?.length ?? 0
-  const card = cards?.[index]
-  useEffect(() => {
-    function navigate(event: KeyboardEvent) {
-      if (!count || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault()
-        const delta = event.key === 'ArrowLeft' ? -1 : 1
-        setPosition(p => move(p.index + delta, count))
-      }
+    if (!open) return
+    function dismiss(e: Event) {
+      if (!header.current?.contains(e.target as Node)) setOpen(false)
     }
-    window.addEventListener('keydown', navigate)
-    return () => window.removeEventListener('keydown', navigate)
-  }, [count])
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') { setOpen(false); button.current?.focus() }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
 
-  return <>
-    <header>
-      <div className="masthead">
-        <div className="brand" lang="hu"><img src="/tulip.svg" alt="" />Magyarul</div>
-        <div role="group" aria-label={t.language} className="languages">
-          {(['en', 'hu'] as const).map(code =>
-            <button key={code} lang={code} aria-label={code === 'en' ? 'English' : 'Magyar'}
-              aria-pressed={code === language} onClick={() => setLanguage(code)}>
-              {code.toUpperCase()}
-            </button>)}
-        </div>
-      </div>
-    </header>
-    <main>
-      <div className="eyebrow"><Icon name="cards" /> {t.kind}</div>
-      <div className="intro">
-        <h1>{t.heading}</h1>
-        {card && <span className="count">{index + 1} {t.of} {count}</span>}
-      </div>
-      {!card ? <div role="status" className="waiting">
-        {failure ? <><p>{t.error}</p><button className="action" onClick={reload}>{t.retry}</button></> : t.wait}
-      </div> : <>
-        <section className="paper" aria-label={t.card + ' ' + (index + 1)}>
-          <div className="art" aria-hidden="true"><img alt="" src="/folk.svg" /></div>
-          <div className="study">
-            <div className="copy" aria-live="polite" aria-atomic="true">
-              <div className="face">{revealed ? t.back : t.front}</div>
-              <h2 lang={revealed ? 'en' : 'hu'}>{revealed ? card.en : card.hu}</h2>
-              {revealed && <p lang="en">{card.note}</p>}
-            </div>
-            <button className="action" onClick={() => setPosition({ index, revealed: !revealed })}>
-              <Icon name="turn" />{revealed ? t.hide : t.show}
-            </button>
-          </div>
-        </section>
-        <nav aria-label={t.deck}>
-          <button onClick={() => setPosition(move(index - 1, count))}><Icon name="back" />{t.previous}</button>
-          <div className="dots">
-            {cards.map((item, i) => <button key={item.hu}
-              aria-label={t.card + ' ' + (i + 1)} aria-current={i === index ? 'step' : undefined}
-              onClick={() => setPosition(move(i, count))} />)}
-          </div>
-          <button onClick={() => setPosition(move(index + 1, count))}>{t.next}<Icon name="next" /></button>
+  return <header ref={header}>
+    <div className="masthead">
+      <a href="#/" className="brand" aria-label={'Magyarul · ' + t.home} onClick={() => setOpen(false)}>
+        <img src="/tulip.svg" alt="" /><span lang="hu">Magyarul</span>
+      </a>
+      {page !== 'home' && <>
+        <button className="menu-trigger" ref={button} aria-label={hu ? 'Menü' : 'Menu'}
+          aria-controls="sections" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24">
+            <path stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+              d={open ? 'M5 5l14 14M5 19 19 5' : 'M3 5h18M3 12h18M3 19h18'} />
+          </svg>
+        </button>
+        <nav id="sections" className={open ? 'sections open' : 'sections'}
+          aria-label={hu ? 'Főmenü' : 'Main menu'}>
+          <a className="menu-home" href="#/" onClick={() => setOpen(false)}>{t.home}</a>
+          {sections.map(s => <a href={'#/' + s} key={s} aria-current={page === s ? 'page' : undefined}
+            onClick={() => setOpen(false)}>{t[s]}</a>)}
         </nav>
-        <footer>{t.draft}</footer>
       </>}
+      <div role="group" aria-label={hu ? 'A felület nyelve' : 'Interface language'} className="languages">
+        {(['en', 'hu'] as const).map(code =>
+          <button key={code} lang={code} aria-label={code === 'en' ? 'English' : 'Magyar'}
+            aria-pressed={code === lang} onClick={() => onLanguage(code)}>{code.toUpperCase()}</button>)}
+      </div>
+    </div>
+  </header>
+}
+
+function Welcome({ lang }: { lang: Language }) {
+  const second = lang === 'en' ? 'hu' : 'en'
+  return <>
+    <section className="welcome" aria-labelledby="greeting">
+      <div className="salute">
+        <div className="thread" aria-hidden="true" />
+        <h1 lang="hu" id="greeting">Isten hozott!</h1>
+        <p>{lang === 'en' ? 'Welcome to Magyarul' : 'Örülünk, hogy itt vagy!'}</p>
+      </div>
+      <img src="/folk.svg" className="birds" alt="" width="440" height="360" />
+    </section>
+    <nav className="destinations" aria-label={lang === 'en' ? 'Main menu' : 'Főmenü'}>
+      {sections.map(s => <a key={s} href={'#/' + s} aria-label={titles[lang][s]} className={'to-' + s}>
+        <Emblem name={s} />
+        <span className="names"><strong>{titles[lang][s]}</strong>
+          <span lang={second}>{titles[second][s]}</span>
+        </span>
+      </a>)}
+    </nav>
+    <div className="flourish" aria-hidden="true"><img src="/sprig.svg" alt="" width="116" height="34" /></div>
+  </>
+}
+
+function Screen({ route, lang }: { route: Route; lang: Language }) {
+  const { page, item } = route
+  if (page === 'home') return <Welcome lang={lang} />
+  if (page === 'lessons' && item === 'greetings') return <Greetings language={lang} />
+  const hu = lang === 'hu'
+  return <div className="inside">
+    <a href="#/" className="back">← {titles[lang].home}</a>
+    <div className="page-title">
+      <Emblem name={page} />
+      <h1>{titles[lang][page]}</h1>
+    </div>
+    {page === 'lessons' ?
+      <a href="#/lessons/greetings" className="lesson-link">
+        <img src="/folk.svg" alt="" width="132" height="108"/>
+        <div>
+          <h2>{hu ? 'Hétköznapi köszönések' : 'Everyday greetings'}</h2>
+          <p>{hu ? '5 szókártya · Próbaváltozat' : '5 flashcards · Draft'}</p>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a> : page === 'chat' ? <Chat lang={lang} /> :
+      <Guide lang={lang} collection={page} item={item} key={page} />}
+  </div>
+}
+
+function App() {
+  const [lang, setLanguage] = useState(initialLanguage)
+  const [route, setRoute] = useState(() => parseRoute(location.hash))
+  const main = useRef<HTMLElement>(null)
+  const lastPage = useRef(route.page)
+  useEffect(() => {
+    function update() { setRoute(parseRoute(location.hash)) }
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+  useEffect(() => {
+    document.documentElement.lang = lang === 'hu' ? 'hu' : 'en-GB'
+    const label = route.page === 'lessons' && route.item === 'greetings'
+      ? (lang === 'hu' ? 'Hétköznapi köszönések' : 'Everyday greetings') : titles[lang][route.page]
+    document.title = label + ' · Magyarul'
+  }, [lang, route])
+  useEffect(() => {
+    // Topic selections are in-page changes. Keep focus on the selected control.
+    if (route.page !== lastPage.current || route.page === 'lessons') {
+      main.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
+    lastPage.current = route.page
+  }, [route])
+
+  function choose(l: Language) {
+    setLanguage(l)
+    try { localStorage.setItem('magyarul.language', l) } catch { /* In-memory choice still works. */ }
+  }
+  return <>
+    <Masthead key={route.page} page={route.page} lang={lang} onLanguage={choose} />
+    <main ref={main} tabIndex={-1} className={route.page === 'home' ? 'home' : 'interior'}>
+      <Screen route={route} lang={lang} />
     </main>
   </>
 }
