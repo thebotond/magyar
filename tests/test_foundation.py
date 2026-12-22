@@ -5,8 +5,8 @@ import sqlite3
 import unicodedata
 from contextlib import closing
 
+import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from adapters.inventory import inspect, inventory
 from api.app import create_app, port
@@ -14,20 +14,29 @@ from api.storage import ROOT, database, initialise, ready
 
 
 @pytest.fixture
-def demo(tmp_path):
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+async def demo(tmp_path):
     db = tmp_path / "data" / "test.sqlite3"
     initialise(db)
     web = tmp_path / "dist"
     web.mkdir()
     (web / "index.html").write_text("<title>Árvíztűrő tükörfúrógép</title>", encoding="utf-8")
-    with TestClient(create_app(db, web), base_url="http://127.0.0.1:8421") as client:
+    transport = httpx.ASGITransport(app=create_app(db, web))
+    async with httpx.AsyncClient(
+        transport=transport, base_url="http://127.0.0.1:8421", trust_env=False
+    ) as client:
         yield client, db
 
 
-def test_offline_page_and_health(demo):
+@pytest.mark.anyio
+async def test_offline_page_and_health(demo):
     client, _ = demo
-    assert "űrő" in client.get("/").text
-    assert client.get("/health").json() == {
+    assert "űrő" in (await client.get("/")).text
+    assert (await client.get("/health")).json() == {
         "status": "ok",
         "practice": "ready",
         "storage": "ready",
@@ -35,11 +44,12 @@ def test_offline_page_and_health(demo):
         "tutor": "disabled",
         "speech": "disabled",
     }
-    assert client.get("/api/v1/missing").status_code == 404
+    assert (await client.get("/api/v1/missing")).status_code == 404
 
 
-def test_only_public_demo_fields(demo):
-    deck = demo[0].get("/api/v1/greetings").json()
+@pytest.mark.anyio
+async def test_only_public_demo_fields(demo):
+    deck = (await demo[0].get("/api/v1/greetings")).json()
     assert deck["revision"] == 1 and deck["status"] == "draft"
     assert len({card["hu"] for card in deck["cards"]}) == len(deck["cards"]) == 5
     for card in deck["cards"]:
@@ -47,22 +57,25 @@ def test_only_public_demo_fields(demo):
         assert all(text and unicodedata.is_normalized("NFC", text) for text in card.values())
 
 
-def test_no_cross_origin_or_private_files(demo):
+@pytest.mark.anyio
+async def test_no_cross_origin_or_private_files(demo):
     client, _ = demo
-    assert client.get("/", headers={"Host": "outside.example"}).status_code == 400
-    assert client.get("/", headers={"Origin": "http://127.0.0.1:8422"}).status_code == 403
-    assert client.get("/.env").status_code == client.get("/openapi.json").status_code == 404
-    assert "microphone=()" in client.get("/").headers["permissions-policy"]
+    assert (await client.get("/", headers={"Host": "outside.example"})).status_code == 400
+    assert (await client.get("/", headers={"Origin": "http://127.0.0.1:8422"})).status_code == 403
+    for private in ("/.env", "/openapi.json"):
+        assert (await client.get(private)).status_code == 404
+    assert "microphone=()" in (await client.get("/")).headers["permissions-policy"]
 
 
-def test_health_does_not_replace_missing_database(demo):
+@pytest.mark.anyio
+async def test_health_does_not_replace_missing_database(demo):
     client, db = demo
     db.unlink()
-    response = client.get("/health")
+    response = await client.get("/health")
     assert response.status_code == 503
     assert response.json()["storage"] == "unavailable"
     assert not db.exists()
-    assert client.get("/api/v1/greetings").is_success
+    assert (await client.get("/api/v1/greetings")).is_success
 
 
 def test_repeat_setup_preserves_existing_rows(tmp_path):
