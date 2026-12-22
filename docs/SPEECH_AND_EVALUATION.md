@@ -42,16 +42,16 @@ Output includes raw structured synthetic responses, latency, automatic decisions
 
 ### Observed development results on the home PC, 22 December 2026
 
-| Test | Initial fast prompt | Refined fast prompt |
-| --- | ---: | ---: |
-| Exact expected single correction (40 error items) | 22/40 | 21/40 |
-| Valid input accepted without a false error (20 items) | 18/20 | 20/20 |
-| Open requests returning structured responses (20 items) | 20/20 | 20/20 |
-| Structured responses, all items | 80/80 | 79/80 |
-| Cold first response | 8.661 s | 8.851 s |
-| Median subsequent response | 1.840 s | 1.863 s |
+| Test | Initial fast prompt | Refined fast prompt | Final length-guided prompt |
+| --- | ---: | ---: | ---: |
+| Exact expected single correction (40 error items) | 22/40 | 21/40 | 22/40 |
+| Valid input accepted without a false error (20 items) | 18/20 | 20/20 | 19/20 |
+| Open requests returning structured responses (20 items) | 20/20 | 20/20 | 20/20 |
+| Structured responses, all items | 80/80 | 79/80 | 78/80 |
+| Cold first response | 8.661 s | 8.851 s | 8.539 s |
+| Median subsequent response | 1.840 s | 1.863 s | 1.928 s |
 
-The refined prompt trades one exact error-case success for improved acceptance of valid inputs. Both prompts missed or incorrectly revised clear errors. The fast model is provisionally selected for responsiveness, not linguistic superiority. The final fast run produced median 18 Hungarian words for seven adaptive-length open prompts and median 72 words for twelve detailed prompts (different prompt topics, not a paired length experiment). A concise greeting returned nine words. The larger model remains selectable. After applying the same structured-output parsing fix and refined prompt, the matched 14-item pilot gave both models 4/6 exact corrections, 3/3 valid acceptances and five structured open responses. Fast cold/warm median times were 8.851/2.123 s; dense cold/warm median times were 21.390/11.180 s. Warm median speedup was about 5.3 times on this small matched sample. The refined benchmark is a regression reference and does not prove teaching accuracy. The subsequent live test revealed that the model fabricated examples of vowel length. The final prompt supplies real contrast pairs and the correct short/long vowel inventory when that topic is asked, as well as clearer word-length guidance. This narrowly scoped grounding does not prevent other linguistic mistakes.
+The refined prompt trades one exact error-case success for improved acceptance of valid inputs. Both prompts missed or incorrectly revised clear errors. The fast model is provisionally selected for responsiveness, not linguistic superiority. The refined fast run produced median 18 Hungarian words for seven adaptive-length open prompts and median 72 words for twelve detailed prompts (different prompt topics, not a paired length experiment). A concise greeting returned nine words. The larger model remains selectable. After applying the same structured-output parsing fix and refined prompt, the matched 14-item pilot gave both models 4/6 exact corrections, 3/3 valid acceptances and five structured open responses. Fast cold/warm median times were 8.851/2.123 s; dense cold/warm median times were 21.390/11.180 s. Warm median speedup was about 5.3 times on this small matched sample. The refined benchmark is a regression reference and does not prove teaching accuracy. The subsequent live test revealed that the model fabricated examples of vowel length. The final prompt supplies real contrast pairs and the correct short/long vowel inventory when that topic is asked, as well as clearer word-length guidance. This narrowly scoped grounding does not prevent other linguistic mistakes. The final run yielded 22/40 exact corrections, 19/20 valid acceptances (one rejected malformed response, no false correction) and 20/20 structured open replies. Two responses failed structural validation after retry. Open responses still require human review; structured success is not a correctness metric.
 
 On ten generated speech clips (two voices × five original phrases; 46 reference words), medium produced 18 word edits (39.1% WER) and turbo produced 15 (32.6% WER). Median CPU recognition times were 4.51 and 5.09 seconds including model load, respectively. Median synthesis took 0.41 seconds. These are small, difficult synthetic round-trip samples including a pangram, not an estimate of WER for a real learner. Turbo was chosen for modestly lower error on this sample; the transcript remains editable. Both voices produced valid WAV audio and actual Chromium MediaRecorder input using a synthetic WAV was transcribed on loopback. No human voice quality sign-off or phonetic scoring claim is made.
 
