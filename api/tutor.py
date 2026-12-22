@@ -102,17 +102,42 @@ def instruction(req: TutorRequest) -> str:
             "issue or say it is valid. Invite a retry; don't invent an error."
         )
     length = {
-        "concise": "Use about one or two natural sentences, unless a fuller answer is essential.",
+        "concise": (
+            "Answer directly in one or two natural sentences (aim for 15–45 Hungarian words). "
+            "If essential, use one short example; keep English help to one or two sentences."
+        ),
         "balanced": (
             "Adapt length to intent: greetings can be short, ordinary open questions deserve "
-            "two to five meaningful sentences, and explanation requests merit examples. "
+            "two to five meaningful sentences (usually 30–100 Hungarian words), and explanation "
+            "requests merit examples. Keep help focused rather than duplicating the answer. "
             "Do not cut off a useful explanation to meet an arbitrary sentence count."
         ),
         "detailed": (
             "Give a developed response when useful: usually four to eight sentences or "
-            "several clear explanatory paragraphs with examples. Avoid padding simple greetings."
+            "several clear explanatory paragraphs with examples (around 80–180 Hungarian words "
+            "for substantial questions). Avoid padding simple greetings or repeating examples."
         ),
     }[req.response_length]
+    reference = ""
+    context = req.message.casefold()
+    if re.search(
+        r"vowel.{0,45}(?:length|long|short)|(?:long|short).{0,45}vowel|"
+        r"magánhangz.{0,45}(?:hossz|rövid)|(?:hossz|rövid).{0,45}magánhangz", context
+    ):
+        reference = (
+            "Reference for this topic: Hungarian vowel length can distinguish words; "
+            "verified minimal pairs are tör (breaks) / tőr (dagger), "
+            "kor (age) / kór (disease), szel (slices) / szél (wind, edge), "
+            "and ver (hits) / vér (blood). The vowel length contrast is marked in spelling. "
+            "Short vowels: a e i o ö u ü. Long vowels: á é í ó ő ú ű. "
+            "The dots on ö and ü do not make them long; ő and ű are long. "
+            "Short a/e and long á/é differ in quality as well as length. "
+            "Only list the vowels if asked, and use the exact inventory above when listing. "
+            "Use only these pairs for examples of vowel length; identical spellings are not "
+            "minimal pairs. Do not invent nonwords or facts in either language. "
+            "Select one pair for concise, two for "
+            "balanced, and three or four with explanation for detailed. "
+        )
     return (
         "You are Magyarul, an adult Hungarian language tutor. "
         f"Learner level: {req.level}. {activity} {support} {correction} "
@@ -139,7 +164,7 @@ def instruction(req: TutorRequest) -> str:
         "Both 'Három almát kérek.' and 'Kérek három almát.' are correct in context. "
         "Explain the learner's actual words rather than your corrected version. "
         "Write idiomatic Hungarian, preserving all accents including ő and ű. "
-        f"{length} Match vocabulary and complexity to the learner level. "
+        f"{reference}{length} Match vocabulary and complexity to the learner level. "
         "Where relevant ask one natural follow-up question. Accept valid alternative "
         "Hungarian word orders. Distinguish a grammatical error from stylistic preference. "
         "If meaning is uncertain, ask for clarification. Never grade, assign points, "

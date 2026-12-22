@@ -239,3 +239,16 @@ async def test_idle_release(monkeypatch):
     monkeypatch.setattr(model, "_stop", stop)
     await model._expire()
     assert stopped and not model.gate.locked()
+
+
+def test_vowel_length_reference_and_response_preferences():
+    for message in ("Explain the difference between long and short vowels.",
+                    "Mi a rövid és hosszú magánhangzók közötti különbség?",
+                    "Explain Hungarian vowel length."):
+        concise = messages(TutorRequest(message=message, response_length="concise"))[0]["content"]
+        detailed = messages(TutorRequest(message=message, response_length="detailed"))[0]["content"]
+        assert "tör (breaks) / tőr (dagger)" in concise
+        assert "15–45 Hungarian words" in concise
+        assert "80–180 Hungarian words" in detailed
+        assert "identical spellings are not minimal pairs" in detailed
+    assert "verified minimal pairs" not in messages(TutorRequest(message="Szia!"))[0]["content"]
