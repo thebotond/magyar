@@ -1,0 +1,14 @@
+# Decisions
+
+## 22 December 2026 · Stage 0
+
+1. **Separate local project.** Keep one Git repository and one branch per stage. Use a private GitHub remote only with owner authorisation. Disable Actions and check the setting before the first push. Never add workflow files or use hosted or self-hosted CI. Check the exact merge candidate locally before tagging.
+2. **One origin.** FastAPI on 127.0.0.1 serves Vite’s built React and TypeScript app. Port 8421 is the default. Port 8422 stays unused. There is no login or remote access in this stage.
+3. **Small interactive fixture.** Five unscored draft greetings demonstrate page delivery, accents, keyboard and language controls. They are examples for testing the shell. They confer no credit. A separate English note stays visible in the English reading edition even with Hungarian controls. The original birds and tulip illustration uses the cover’s folk-art direction.
+4. **Separate data.** SQLite carries an application ID and schema version. Setup recognises its own file, preserves existing data and declines incompatible files. Use fresh temporary data for tests. No learner account has been created.
+5. **Model-free by default.** This build only inspects local paths. The inventory reports presence, optional missing components and requested digests. The tutor and speech engine stay disabled. A header or hash alone cannot qualify a model. Keep the existing model store read-only and avoid duplicate downloads.
+6. **Local evidence.** Install locked Python wheels and npm packages during setup. Keep browser installation explicit. Exercise the app with external requests intercepted. Keep raw logs and model fingerprints private. No learner material goes to a hosted model.
+
+## Later stages
+
+Begin S1 with the bakery brief on pp. 3–4. Keep the exercise answers and marking on the server. Write the English and Hungarian materials independently from a shared factual brief, and leave them in draft until reviewed. Use approved fixed audio and scripted turns before live models. Store first attempts and retries separately, deduplicate interrupted submissions and test resume after restart.
