@@ -1,8 +1,12 @@
 """Typed, bounded tutor requests. No lesson keys, tools, grades or persistent history."""
+
 import re
+from functools import cached_property
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+from learning.library import retrieve
 
 Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1200)]
@@ -13,8 +17,8 @@ Scene = Literal["bakery", "introductions", "restaurant", "travel", "home", "shop
 SCENES = {
     "bakery": (
         "You are the seller behind the counter; the learner is the buyer. "
-        "Example seller utterance: \"Tessék! Kér még valamit?\" "
-        "Do not say \"kérek\" to place the learner's order yourself."
+        'Example seller utterance: "Tessék! Kér még valamit?" '
+        'Do not say "kérek" to place the learner\'s order yourself.'
     ),
     "introductions": "You are a new acquaintance of the learner, meeting socially.",
     "restaurant": "You are the waiter. The learner is the customer choosing a meal.",
@@ -52,13 +56,16 @@ class TutorRequest(TutorSettings):
     history: list[Turn] = Field(default_factory=list, max_length=12)
     message: Message
 
+    @cached_property
+    def extracts(self):
+        return retrieve(self.message, self.support)
+
     @model_validator(mode="after")
     def bounded_history(self):
         if sum(len(t.text) for t in self.history) + len(self.message) > 7200:
             raise ValueError("Conversation context is too long.")
         if len(self.history) % 2 or any(
-            t.role != ("user" if i % 2 == 0 else "assistant")
-            for i, t in enumerate(self.history)
+            t.role != ("user" if i % 2 == 0 else "assistant") for i, t in enumerate(self.history)
         ):
             raise ValueError("History must contain complete user/assistant pairs.")
         return self
@@ -122,7 +129,8 @@ def instruction(req: TutorRequest) -> str:
     context = req.message.casefold()
     if re.search(
         r"vowel.{0,45}(?:length|long|short)|(?:long|short).{0,45}vowel|"
-        r"magánhangz.{0,45}(?:hossz|rövid)|(?:hossz|rövid).{0,45}magánhangz", context
+        r"magánhangz.{0,45}(?:hossz|rövid)|(?:hossz|rövid).{0,45}magánhangz",
+        context,
     ):
         reference = (
             "Reference for this topic: Hungarian vowel length can distinguish words; "
@@ -137,6 +145,12 @@ def instruction(req: TutorRequest) -> str:
             "minimal pairs. Do not invent nonwords or facts in either language. "
             "Select one pair for concise, two for "
             "balanced, and three or four with explanation for detailed. "
+        )
+    if req.extracts:
+        reference += (
+            "Use the supplied reference material. Cite at least one "
+            "supplied ID in square brackets in reply_hu, e.g. [R1]. No other sources. "
+            + " ".join(f"[{key}] {text}" for key, text in req.extracts.items())
         )
     return (
         "You are Magyarul, an adult Hungarian language tutor. "
@@ -159,7 +173,7 @@ def instruction(req: TutorRequest) -> str:
         "A numeral normally takes a singular noun: három alma (subject), "
         "három almát (object), három almával (instrumental). "
         "In an order with kérek, the thing ordered is an accusative object. "
-        "For example, in \"Két kávékat kérek.\" replace only \"kávékat\" with \"kávét\". "
+        'For example, in "Két kávékat kérek." replace only "kávékat" with "kávét". '
         "Do not strip a required case suffix. When uncertain, leave correction null. "
         "Both 'Három almát kérek.' and 'Kérek három almát.' are correct in context. "
         "Explain the learner's actual words rather than your corrected version. "
@@ -195,6 +209,9 @@ def validate_reply(raw: str, req: TutorRequest) -> TutorReply:
     if fenced:
         raw = fenced.group(1)
     result = TutorReply.model_validate_json(raw)
+    cited = set(re.findall(r"\[([RT][a-zA-Z0-9_-]+)\]", result.reply_hu))
+    if (req.extracts and not cited) or not cited.issubset(req.extracts):
+        raise ValueError("Missing or unknown reference.")
     if req.support == "none":
         result.help_text = None
     if req.feedback != "immediate" and req.operation != "review":

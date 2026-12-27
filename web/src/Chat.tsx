@@ -1,3 +1,4 @@
+import {note,uid} from './net'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ScriptedChat } from './ScriptedChat'
 import type { Language } from './navigation'
@@ -68,11 +69,12 @@ function ReplyCard({ reply, support, t, onSuggestion, originalMessage, speech, l
   return <div className="tutor-response">
     <div className="bubble tutor-bubble">
       <p lang="hu">{reply.reply_hu}</p>
+      {reply.reply_hu.match(/\[[RT][a-zA-Z0-9_-]+\]/g)?.map((id,i)=><a key={i} className="text-button" href={id.startsWith('[R')?'#/lessons/reference':'#/culture'}>{id} · {lang==='hu'?'Forrás':'Reference'}</a>)}
       {reply.help_text && support !== 'none' &&
         <p className="reply-help" lang={support === 'english' ? 'en' : 'hu'}>{reply.help_text}</p>}
     </div>
     {(speech.status.voices.length>0||speech.status.recognition)&&<div className="voice-toolbar">
-      {!!speech.status.voices.length&&<button className="voice-button" type="button" disabled={locked} onClick={()=>void speech.play(reply.reply_hu)}>{lang==='hu'?'Meghallgatás':'Listen'}</button>}
+      {!!speech.status.voices.length&&<button className="voice-button" type="button" disabled={locked} onClick={()=>void speech.play(reply.reply_hu.replace(/\[[RT][a-zA-Z0-9_-]+\]/g,''))}>{lang==='hu'?'Meghallgatás':'Listen'}</button>}
       {speech.status.recognition&&<button className="text-button" type="button" disabled={locked} onClick={()=>speech.practice(reply.reply_hu)}>{lang==='hu'?'Kiejtés gyakorlása':'Practise saying this'}</button>}
     </div>}
     {c && <aside className="correction">
@@ -98,6 +100,14 @@ export function Chat({ lang }: { lang: Language }) {
   const [offline, setOffline] = useState(false)
   const [exchanges, setExchanges] = useState<Exchange[]>([])
   const [draft, setDraft] = useState('')
+  const [previous,remember]=useState<string|null>(null)
+  const [exampleState,setExampleState]=useState('')
+  const replaceDraft=(s:string)=>{remember(draft);setDraft(s);field.current?.focus()}
+  async function keep(text:string){
+    if(!learner.profile)return
+    try{await note(learner.profile,'chat.'+uid(),text);setExampleState(lang==='hu'?'Elmentve':'Saved in your notebook')}
+    catch{setExampleState(lang==='hu'?'Sikertelen mentés':'Could not save')}
+  }
   const learner = useLearner()
   const speech = useSpeech((text,autoSend)=>{
     const spoken=text.slice(0,1200);setDraft(spoken)
@@ -135,14 +145,14 @@ export function Chat({ lang }: { lang: Language }) {
     setBusy(false); setError('stopped')
   }
   function clearChat() {
-    cancel(); speech.stopPlayback(); speech.resetPractice(); setExchanges([]); setDraft(''); setError('')
+    remember(null);setExampleState('');cancel(); speech.stopPlayback(); speech.resetPractice(); setExchanges([]); setDraft(''); setError('')
   }
   function reset() {
     if(learner.state==='unsaved'&&!window.confirm(lang==='hu'?'Elveted a nem mentett párbeszédet?':'Discard the unsaved conversation?'))return false
     clearChat();learner.newSession();return true
   }
   function select(mode: typeof modes[number]) {
-    if (mode === 'offline') { cancel(); speech.stopPlayback(); setOffline(true); return }
+    if (mode === 'offline') { remember(null);setExampleState('');cancel(); speech.stopPlayback(); setOffline(true); return }
     if (settings.mode !== mode) { if(!reset())return; update('mode', mode) }
     setOffline(false)
   }
@@ -251,16 +261,24 @@ export function Chat({ lang }: { lang: Language }) {
                 {lang === 'en' ? 'Review this message' : 'Üzenet ellenőrzése'}
               </button>}
             <ReplyCard reply={e.reply} support={e.support} t={t} originalMessage={e.message} speech={speech} lang={lang} locked={busy||capturing}
-              onSuggestion={i === exchanges.length-1 && !busy ? s => {setDraft(s); field.current?.focus()} : undefined} />
+              onSuggestion={i === exchanges.length-1 && !busy ? replaceDraft : undefined} />
+            {settings.mode==='writing'&&<div className="compare-writing"><div><b>{lang==='hu'?'Eredeti':'Original'}</b><p lang="hu">{e.message}</p></div><div><b>{lang==='hu'?'Átdolgozás':'Revision'}</b>
+              <p lang="hu">{[e.review?.reply.correction||e.reply.correction].map(c=>c?e.message.replace(c.original,c.revised):e.message)}</p>
+              <button className="text-button" disabled={busy} onClick={()=>replaceDraft(e.message)}>{lang==='hu'?'Szerkesztés':'Edit original'}</button>
+            </div></div>}
+            {learner.profile&&<button className="text-button" onClick={()=>keep(e.reply.reply_hu)}>{lang==='hu'?'Mentés a füzetbe':'Save example'}</button>}
             {e.review && <div className="review-box"><strong>{t.reviewTitle}</strong>
               <ReplyCard reply={e.review.reply} support={e.review.support} t={t} originalMessage={e.message} speech={speech} lang={lang} locked={busy||capturing}
-                onSuggestion={!busy ? s => {setDraft(s); field.current?.focus()} : undefined}/></div>}
+                onSuggestion={!busy ? replaceDraft : undefined}/></div>}
           </div>)}
           {busy && <div className="wait-reply" role="status">{t.working}</div>}
         </div>
         {error && <p className="chat-error" role="alert">{errorText}</p>}
         {exchanges.length > 0 && !busy &&
           <button className="text-button" onClick={() => void send('review')}>{t.review}</button>}
+        {exampleState&&<span role="status">{exampleState}</span>}
+        {previous!==null&&<button className="text-button" onClick={()=>{setDraft(previous);remember(null)}}>{lang==='hu'?'Visszavonás':'Undo edit'}</button>}
+        {error&&<a className="text-button" href="#/lessons/reference">{lang==='hu'?'Kisokos':'Look up a rule'}</a>}
         <VoiceComposer s={speech} lang={lang} disabled={busy||learner.working}/>
         <form className="compose" onSubmit={(e: FormEvent) => {e.preventDefault(); void send('reply')}}>
           <label className="sr-only" htmlFor="draft">{t.message}</label>
