@@ -40,7 +40,7 @@ async def test_offline_page_and_health(demo):
         "status": "ok",
         "practice": "ready",
         "storage": "ready",
-        "lessons": "not_installed",
+        "lessons": "ready",
         "tutor": "disabled",
         "speech": "disabled",
     }

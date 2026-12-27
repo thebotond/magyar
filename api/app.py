@@ -13,6 +13,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from adapters.speech import SpeechEngine
 from adapters.tutor import LocalTutor
 from api.chat import routes
+from api.course import routes as course_routes
 from api.profiles import ProfileStore
 from api.profiles import routes as profile_routes
 from api.speech import routes as speech_routes
@@ -70,7 +71,7 @@ def create_app(
             {
                 "status": "ok" if ok else "degraded",
                 "practice": "ready" if page else "unavailable",
-                "lessons": "not_installed",
+                "lessons": "ready",
                 "storage": "ready" if storage else "unavailable",
                 "tutor": tutor.status()["state"],
                 "speech": "ready" if any(speech.status().values()) else "disabled",
@@ -86,5 +87,6 @@ def create_app(
     app.include_router(routes(tutor, origin))
     app.include_router(speech_routes(speech, origin))
     app.include_router(profile_routes(profiles, origin))
+    app.include_router(course_routes(profiles, origin))
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app
