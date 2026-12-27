@@ -51,3 +51,5 @@ rehearse:
 	./scripts/rehearse.sh
 audio:
 	OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" "$$HOME/.local/share/magyarul/speech/venv/bin/python" -m scripts.render_clips
+password:
+	$(PY) -m api.access

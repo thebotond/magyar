@@ -5,10 +5,11 @@ const baseURL = 'http://127.0.0.1:' + port
 if (!process.env.MAGYARUL_TEST_DATA) throw Error('Use make e2e to isolate test storage.')
 
 export default defineConfig({
+  globalSetup:'./e2e/session.mjs',
   testDir: './e2e',
   workers: 1,
   reporter: 'list',
-  use: { baseURL, serviceWorkers: 'block' },
+  use: { baseURL, storageState:process.env.MAGYARUL_TEST_DATA+'/fixture.json', serviceWorkers: 'block' },
   projects: ['chromium', 'firefox'].map(browserName => ({
     name: browserName, use: { browserName },
   })),

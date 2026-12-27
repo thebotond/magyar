@@ -49,7 +49,7 @@ async def demo(tmp_path):
     web = tmp_path / "dist"
     web.mkdir()
     (web / "index.html").write_text("fixture")
-    app = create_app(db, web, speech=FakeSpeech())
+    app = create_app(db, web, private=False, speech=FakeSpeech())
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                  base_url=ORIGIN, trust_env=False) as client:
         yield client, db, web
@@ -75,7 +75,7 @@ async def test_profiles_resume_and_delete(demo):
     assert (await client.get(f"{base}/{q}/conversations/{SESSION}")).status_code == 404
     assert (await client.put(f"{base}/{q}/conversations/{SESSION}",
                              json=SAVED, headers=HEAD)).status_code == 404
-    app = create_app(db, web, speech=FakeSpeech())
+    app = create_app(db, web, private=False, speech=FakeSpeech())
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                  base_url=ORIGIN, trust_env=False) as restarted:
         value = (await restarted.get(route)).json()

@@ -24,7 +24,7 @@ def anyio_backend():
 async def client(tmp_path):
     path = tmp_path / "private.db"
     initialise(path)
-    app = create_app(path)
+    app = create_app(path,private=False)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url=URL + "/api/v1/", headers={"Origin": URL}
     ) as c:
@@ -72,7 +72,7 @@ async def test_resume_retry_and_replay(client):
             assert not s["correct"] and "singular" in s["feedback"][0]
     assert s["done"]
     async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=create_app(path)),
+        transport=httpx.ASGITransport(app=create_app(path,private=False)),
         base_url=URL + "/api/v1/",
         headers={"Origin": URL},
     ) as other:

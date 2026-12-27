@@ -425,4 +425,17 @@ def routes(store, origin):
                 db.execute("DELETE FROM notebook WHERE profile=? AND tag=?", (p, d.tag))
         return {"saved": True}
 
+    @router.post("/me/export/{profile}")
+    def download(profile: str, request: Request):
+        check(request)
+        with store.connect() as db:
+            store.require(db, ident(profile))
+            return clock.export(db, profile)
+
+    @router.delete("/me/{profile}")
+    def remove(profile: str, request: Request):
+        check(request)
+        store.delete(ident(profile))
+        return {"deleted": True}
+
     return router

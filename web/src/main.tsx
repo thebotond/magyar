@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/fraunces'
 import { initialLanguage, parseRoute, sections, titles, type Language, type Route, type Section } from './navigation'
+import { Access } from './Access'
 import { Course } from './Course'
 import { Chat } from './Chat'
 import { Guide } from './Guide'
@@ -142,7 +143,7 @@ function App() {
   return <>
     <Masthead key={route.page} page={route.page} lang={lang} onLanguage={choose} />
     <main ref={main} tabIndex={-1} className={route.page === 'home' ? 'home' : 'interior'}>
-      <Screen route={route} lang={lang} />
+      {route.page==='home'?<Welcome lang={lang}/>:<Access lang={lang}><Screen route={route} lang={lang} /></Access>}
     </main>
   </>
 }
