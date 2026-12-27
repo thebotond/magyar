@@ -3,6 +3,7 @@
 No microphone access, disk recordings, network lookups or GPU allocation.
 Communication is through stdin/stdout; caller enforces byte and time limits.
 """
+
 import io
 import json
 import os
@@ -20,7 +21,8 @@ def synthesise(root: Path, data: dict) -> bytes:
     output = io.BytesIO()
     with wave.open(output, "wb") as wav:
         voice.synthesize_wav(
-            data["text"], wav,
+            data["text"],
+            wav,
             syn_config=SynthesisConfig(length_scale=1.0 / data["speed"]),
         )
     return output.getvalue()
@@ -54,16 +56,29 @@ def transcribe(root: Path, raw: bytes) -> dict:
     audio = np.concatenate(parts).astype(np.float32)
     if not np.isfinite(audio).all() or np.max(np.abs(audio)) < 0.002:
         return {"text": "", "seconds": round(frames / 16000, 2)}
+    # A badly overloaded microphone makes any text comparison misleading.
+    if np.mean(np.abs(audio) >= 0.995) > 0.015:
+        return {"text": "", "seconds": round(frames / 16000, 2), "warning": "clipping"}
     model = WhisperModel(
         str(root / ("whisper-" + os.environ.get("MAGYARUL_ASR_MODEL", "small"))),
-        device="cpu", compute_type="int8",
-        cpu_threads=6, num_workers=1, local_files_only=True,
+        device="cpu",
+        compute_type="int8",
+        cpu_threads=6,
+        num_workers=1,
+        local_files_only=True,
     )
     segments, _ = model.transcribe(
-        audio, language="hu", task="transcribe", beam_size=3,
-        vad_filter=True, condition_on_previous_text=False,
+        audio,
+        language="hu",
+        task="transcribe",
+        beam_size=3,
+        vad_filter=True,
+        condition_on_previous_text=False,
     )
-    text = " ".join(segment.text.strip() for segment in segments).strip()
+    parts = list(segments)
+    if any(s.avg_logprob < -1.0 or s.no_speech_prob > 0.65 for s in parts):
+        return {"text": "", "seconds": round(frames / 16000, 2), "warning": "uncertain"}
+    text = " ".join(segment.text.strip() for segment in parts).strip()
     return {"text": text[:1200], "seconds": round(frames / 16000, 2)}
 
 
