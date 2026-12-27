@@ -263,3 +263,9 @@
   }
 }
 .signout{display:flex;justify-content:center;margin:2rem 0}
+.letter-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:.4rem}
+.reference-card{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.reference-card>div:last-child{flex:1 1 16rem}
+.big-letter{font:650 clamp(4rem,10vw,7.5rem) var(--display);color:var(--paprika);min-width:1.5em;text-align:center}
+.reference .links,.reference details[open] p{margin-top:1rem}
+.reference details.panel{padding:1rem 1.3rem}

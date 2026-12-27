@@ -17,6 +17,7 @@ from api.chat import routes
 from api.course import routes as course_routes
 from api.profiles import ProfileStore
 from api.profiles import routes as profile_routes
+from api.reference import routes as reference_routes
 from api.speech import routes as speech_routes
 from api.storage import ROOT, ready
 
@@ -95,5 +96,6 @@ def create_app(
     app.include_router(speech_routes(speech, origin))
     app.include_router(profile_routes(profiles, origin))
     app.include_router(course_routes(profiles, origin))
+    app.include_router(reference_routes())
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app

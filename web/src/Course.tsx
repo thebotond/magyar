@@ -1,3 +1,4 @@
+import { Reference } from './Reference'
 import { useEffect, useRef, useState } from 'react'
 import { local, root, uid, learnerId, note } from './net'
 import type { Language } from './navigation'
@@ -141,6 +142,13 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
           {hu ? 'Újra' : 'Retry'}
         </button>
       </div>
+    )
+  if (item === 'reference')
+    return (
+      <section className="course">
+        {nav}
+        <Reference lang={lang} />
+      </section>
     )
   if (!info) return <p role="status">…</p>
   const profile = (

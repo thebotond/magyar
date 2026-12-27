@@ -11,6 +11,12 @@ from learning.syllabus import LESSONS, reserved_audio
 
 
 def scripts():
+    from learning.catalog import rows
+
+    for row in rows("alphabet.psv"):
+        yield row[3]
+    for row in rows("rules.psv"):
+        yield from row[4:6]
     yield from reserved_audio()
     for entry in LESSONS.values():
         for item in entry["items"]:
