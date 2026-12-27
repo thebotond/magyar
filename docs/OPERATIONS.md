@@ -4,6 +4,8 @@
 
 Use the Ubuntu checkout under `~/magyarul`. Run `make open` in a terminal. It asks you to set the household password privately on first use, starts the user service if needed and opens the local page on a desktop. Use `make password` to rotate the password. Existing sessions expire on password change, app restart, logout or after twelve hours. Profile removal and personal exports require a sign-in within five minutes. The one household login covers every profile.
 
+The new password takes effect immediately. Leave the running service and tunnel in place. If the browser asks to allow cookies, enable them for the current site and sign in again. When using an embedded browser, open the current link in a separate browser tab.
+
 | Command | Effect |
 | --- | --- |
 | `make start` | Start a transient user service with local speech and on-demand tutoring. |
@@ -29,7 +31,7 @@ The website uses an outbound [Cloudflare Quick Tunnel](https://developers.cloudf
 | `make web-start` | Start the local service if necessary, then run the outbound connector and check the anonymous HTTPS gate before updating GitHub. |
 | `make web-status` | Print the fixed launcher and the current direct address. |
 | `make web-stop` | Close the connection and mark the launcher offline. The local app remains available. |
-| `make web-probe` | Optionally test a separate real Quick Tunnel from Chromium using a temporary database, synthetic password and installed audio. Leaves GitHub unchanged. |
+| `make web-probe` | Test a separate Quick Tunnel from Chromium and Firefox with a temporary database, a synthetic password and installed audio. Includes a link from another site. Leaves GitHub unchanged. |
 
 Use `make web-start` after a reboot or if the user service has ended. No boot service or privileged SSH changes are installed. The supervisor can restart a failed connector while the local app is active. The launch file lives on the separate `live` branch. It only contains connection instructions and the temporary address. Updating it requires the existing Git SSH remote and push access to that branch. The updater refuses a different remote or unmanaged files. It never force-pushes. A power or network failure can leave an obsolete link. Use only the latest launcher and compare it with `make web-status` when unsure. Do not use old addresses from commit history.
 

@@ -1,5 +1,5 @@
 // Only use with scripts/web_probe.sh and its random, disposable account.
-import { chromium } from 'playwright'
+import { chromium, firefox } from 'playwright'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 const url = (await readFile(process.env.MAGYARUL_PROBE_LINK, 'utf8')).trim()
@@ -65,4 +65,36 @@ try {
   )
 } finally {
   await browser.close()
+}
+
+// A direct page.goto does not reproduce Firefox's cross-site reload behaviour.
+// Keep the launcher offline and send only the disposable login to the test tunnel.
+const fox = await firefox.launch()
+try {
+  const page = await fox.newPage({ serviceWorkers: 'block' })
+  const launcher = 'https://launcher.test/open'
+  await page.route(launcher, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<a href="' + url + '/">Open Magyarul</a>',
+    }),
+  )
+  await page.goto(launcher)
+  await page.getByRole('link', { name: 'Open Magyarul' }).click()
+  await page.locator('#password').waitFor()
+  assert.equal(await page.locator('script[src], main, img').count(), 0)
+  await page.locator('#password').fill(process.env.FIXTURE)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.locator('.welcome').waitFor()
+  assert.equal(page.url(), url + '/')
+  const token = (await page.context().cookies()).find(
+    (c) => c.name === '__Host-magyarul',
+  )
+  assert.ok(token?.secure && token.httpOnly && token.sameSite === 'Strict')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.locator('#password').waitFor()
+  assert.equal((await page.request.get(url + '/api/v1/topics')).status(), 401)
+  console.log('Firefox opened the HTTPS site from another site and signed out.')
+} finally {
+  await fox.close()
 }

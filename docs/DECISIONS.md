@@ -49,3 +49,8 @@
 - The named sections now include a searchable grammar guide and 83 self-contained articles with local narration. Sources and rights remain in the editorial records. No vocabulary prompts or teaching tasks appear in these collections. The old flashcard and scripted conversation interfaces were retired. Keep existing notebook entries and old database rows intact.
 - Use the next audio directory for the changed catalogue so that the preceding checkout retains its recordings for rollback. Independent human review of the two editions, the recipes and the generated voices remains outstanding.
 - Treat explanation requests as substantial by default. Limit recovery to one rewrite, preserve the first valid result if the second fails validation and keep concise greetings short. Automatic mode can use a configured single-card model on an otherwise idle spare GPU. Explicit selections continue to require their specified model.
+
+## 27 December 2026 · Stage 09
+
+- Keep the session cookie at `SameSite=Strict`. After a successful login, check that the server recognises the browser session. If the cookie is missing, explain how to enable cookies for this site.
+- Firefox could repeat the external navigation on reload and omit the new cookie. Start a fresh navigation from the sign-in page and preserve the original address, including fragments and browser history. Check both direct visits and visits via an external link using disposable accounts.

@@ -41,8 +41,22 @@ form.addEventListener('submit',async event=>{
  try{
    const result=await fetch('/api/v1/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:field.value}),cache:'no-store',redirect:'error'})
    field.value=''
-   if(result.ok){location.reload();return}
-   if(result.status===401)error.textContent=hu?'Hibás jelszó.':'Incorrect password.'
+   if(result.ok){
+     // Loopback reports a missing session as a null CSRF token, the gateway as 401.
+     const session=await fetch('/api/v1/session',{cache:'no-store',redirect:'error'})
+     if(!session.ok && session.status!==401)throw Error()
+     if(session.ok && (await session.json()).csrf){
+       // Firefox can repeat a cross-site navigation on reload and omit the Strict
+       // cookie. Start a same-site navigation instead. A distinct temporary path
+       // forces a document load even for fragment links, without a history entry.
+       const destination=location.href
+       history.replaceState(null,'',location.pathname==='/'?'/index.html':'/')
+       location.replace(destination)
+       return
+     }
+     error.textContent=hu?'A bejelentkezéshez engedélyezd a sütiket ezen az oldalon, majd próbáld újra!':'Allow cookies for this site and sign in again.'
+   }
+   else if(result.status===401)error.textContent=hu?'Hibás jelszó.':'Incorrect password.'
    else if(result.status===429)error.textContent=hu?'Próbáld újra egy perc múlva!':'Wait a minute before trying again.'
    else throw Error()
  }catch{error.textContent=hu?'Ellenőrizd a kapcsolatot és a jelszó beállítását a gépen!':'Check the connection and that a password has been set on the host.'}
