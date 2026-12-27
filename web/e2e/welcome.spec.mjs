@@ -58,7 +58,7 @@ test('language, keyboard access, mobile menu and browser history', async ({ page
   await exact(page, 'link', 'Leckék').click()
   await expect(page.locator('h1')).toHaveText('Leckék')
   await page.locator('.lesson-link').click()
-  await expect(page.locator('h2')).toHaveText('Szia!')
+  await expect(page.getByRole('heading',{name:'Szia!',exact:true})).toBeVisible()
   await page.goBack()
   await expect(page.locator('h1')).toHaveText('Leckék')
   await page.goBack()

@@ -7,10 +7,11 @@ import wave
 from pathlib import Path
 
 from learning.clips import audio_key, audio_root, sha
-from learning.syllabus import LESSONS
+from learning.syllabus import LESSONS, reserved_audio
 
 
 def scripts():
+    yield from reserved_audio()
     for entry in LESSONS.values():
         for item in entry["items"]:
             yield item.sound
