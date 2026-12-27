@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 077
-dir=$(mktemp -d)
+dir=$(mktemp -d "$HOME/.magyarul-ssh-test.XXXXXXXX")
 server=
 cleanup(){ if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi; rm -rf -- "$dir"; }
 trap cleanup EXIT
