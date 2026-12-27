@@ -9,7 +9,7 @@ setup:
 	./scripts/setup.sh
 
 check:
-	.venv/bin/ruff check api adapters tests scripts
+	.venv/bin/ruff check api adapters tests scripts learning
 	$(PY) -m pytest -W error
 	npm --offline --prefix web run typecheck
 	npm --offline --prefix web test
@@ -49,3 +49,5 @@ status:
 
 rehearse:
 	./scripts/rehearse.sh
+audio:
+	OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 CUDA_VISIBLE_DEVICES="" "$$HOME/.local/share/magyarul/speech/venv/bin/python" -m scripts.render_clips
