@@ -276,7 +276,7 @@ def routes(store, origin):
             checks = {}
             for num in range(1, len(UNITS) + 1):
                 unit = str(num)
-                a, b, ret = "check-" + unit + "-a", "check-" + unit + "-b", "transfer-" + unit
+                b, ret = "check-" + unit + "-b", "transfer-" + unit
                 checks[unit] = {
                     "b": can_start(db, p, b),
                     "transfer": can_start(db, p, ret),
@@ -306,8 +306,10 @@ def routes(store, origin):
                 "counts": [
                     dict(r)
                     for r in db.execute(
-                        """SELECT domain,count(*) AS total,sum(first_try*correct*(1-aided)) AS unaided,
-               sum(aided) AS helped FROM attempts WHERE profile=? AND json_extract(request,'$.op')='submit' GROUP BY domain""",
+                        """SELECT domain,count(*) AS total,
+                  sum(first_try*correct*(1-aided)) AS unaided,
+               sum(aided) AS helped FROM attempts
+                  WHERE profile=? AND json_extract(request,'$.op')='submit' GROUP BY domain""",
                         (p,),
                     )
                 ],

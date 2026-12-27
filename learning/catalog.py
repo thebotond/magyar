@@ -54,7 +54,7 @@ class Item:
             return ("Correct.", "Így van!")
         if "pogácsákat" in normal(answer) and "pogácsát" in self.answers[0]:
             return (
-                "The number already gives the quantity. Keep the noun singular and use the object ending. Try pogácsát.",
+                "The number already gives the quantity. Use singular pogácsát.",
                 "A számnév után egyes szám kell. Próbáld így: pogácsát.",
             )
         if self.domain == "spelling":
@@ -112,11 +112,12 @@ def lesson(row):
         ("Replay the second speaker.", "Figyeld a második beszélőt!"),
         "listen",
     )
+    blank = target.replace(right, "…").replace(right[0].upper() + right[1:], "…")
     meaning_item = Item(
         "writing",
         (
             f"Which part fits “{gloss}”?",
-            f"Mi illik ebbe a mondatba? {target.replace(right, '…').replace(right[0].upper() + right[1:], '…')}",
+            f"Mi illik ebbe a mondatba? {blank}",
         ),
         (right,),
         (right, wrong, other),

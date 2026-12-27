@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/fraunces'
 import { initialLanguage, parseRoute, sections, titles, type Language, type Route, type Section } from './navigation'
+import { Course } from './Course'
 import { Chat } from './Chat'
 import { Guide } from './Guide'
 import { Greetings } from './Greetings'
@@ -97,7 +98,6 @@ function Screen({ route, lang }: { route: Route; lang: Language }) {
   const { page, item } = route
   if (page === 'home') return <Welcome lang={lang} />
   if (page === 'lessons' && item === 'greetings') return <Greetings language={lang} />
-  const hu = lang === 'hu'
   return <div className="inside">
     <a href="#/" className="back">← {titles[lang].home}</a>
     <div className="page-title">
@@ -105,14 +105,7 @@ function Screen({ route, lang }: { route: Route; lang: Language }) {
       <h1>{titles[lang][page]}</h1>
     </div>
     {page === 'lessons' ?
-      <a href="#/lessons/greetings" className="lesson-link">
-        <img src="/folk.svg" alt="" width="132" height="108"/>
-        <div>
-          <h2>{hu ? 'Hétköznapi köszönések' : 'Everyday greetings'}</h2>
-          <p>{hu ? '5 szókártya · Próbaváltozat' : '5 flashcards · Draft'}</p>
-        </div>
-        <span aria-hidden="true">→</span>
-      </a> : page === 'chat' ? <Chat lang={lang} /> :
+      <Course lang={lang} item={item}/> : page === 'chat' ? <Chat lang={lang} /> :
       <Guide lang={lang} collection={page} item={item} key={page} />}
   </div>
 }
