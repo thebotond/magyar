@@ -9,8 +9,6 @@ import os
 import shutil
 from pathlib import Path
 
-from huggingface_hub import hf_hub_download
-
 VOICE_REV = "97f2183611472245675bc257b5849a85ad0e853e"
 VOICE_FILES = {
     "anna": (
@@ -68,6 +66,8 @@ def fetch(repo, revision, filename, destination, sha, staging):
         print("Verified", destination.name, flush=True)
         return
     local_dir = destination.parent if filename == destination.name else staging
+    from huggingface_hub import hf_hub_download
+
     source = Path(hf_hub_download(repo, filename, revision=revision, local_dir=local_dir))
     if digest(source) != sha:
         raise RuntimeError(f"Downloaded checksum mismatch: {filename}")

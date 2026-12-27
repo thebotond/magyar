@@ -21,7 +21,7 @@ export function parseRoute(hash: string): Route {
   const page = sections.find(name => name === parts[0])
   if (!page || parts.length > 2) return { page: 'home' }
   const item = parts[1]
-  if (!item || page === 'chat' || (page === 'lessons' && item !== 'greetings')) return { page }
+  if (!item || page === 'chat' || (page === 'lessons' && !/^(greetings|placement|progress|reference|(?:review-)?[1-6]-[1-4]|check-[1-6]-[ab]|transfer-[1-6])$/.test(item))) return { page }
   return { page, item }
 }
 

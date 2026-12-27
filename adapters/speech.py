@@ -1,4 +1,5 @@
 """Run an isolated CPU worker without external requests or retained speech."""
+
 import asyncio
 import contextlib
 import json
@@ -17,12 +18,10 @@ class SpeechEngine:
     def __init__(self):
         home = Path.home() / ".local/share/magyarul"
         self.enabled = os.getenv("MAGYARUL_SPEECH", "0") == "1"
-        self.python = Path(os.getenv(
-            "MAGYARUL_SPEECH_PYTHON", str(home / "speech/venv/bin/python")
-        )).expanduser()
-        self.models = Path(os.getenv(
-            "MAGYARUL_SPEECH_MODELS", str(home / "models")
-        )).expanduser()
+        self.python = Path(
+            os.getenv("MAGYARUL_SPEECH_PYTHON", str(home / "speech/venv/bin/python"))
+        ).expanduser()
+        self.models = Path(os.getenv("MAGYARUL_SPEECH_MODELS", str(home / "models"))).expanduser()
         default = "turbo" if (self.models / "whisper-turbo/model.bin").is_file() else "medium"
         self.asr_model = os.getenv("MAGYARUL_ASR_MODEL", default)
         if self.asr_model not in {"small", "medium", "turbo"}:
@@ -32,15 +31,21 @@ class SpeechEngine:
     def status(self):
         ready = self.enabled and self.python.is_file()
         voices = [
-            v for v in VOICES if ready
+            v
+            for v in VOICES
+            if ready
             and (self.models / f"hu_HU-{v}-medium.onnx").is_file()
             and (self.models / f"hu_HU-{v}-medium.onnx.json").is_file()
         ]
         required = ("model.bin", "config.json", "tokenizer.json")
-        required += ("vocabulary.json", "preprocessor_config.json") if (
-            self.asr_model == "turbo") else ("vocabulary.txt",)
-        asr = ready and all((self.models / ("whisper-" + self.asr_model) / f).is_file()
-                            for f in required)
+        required += (
+            ("vocabulary.json", "preprocessor_config.json")
+            if (self.asr_model == "turbo")
+            else ("vocabulary.txt",)
+        )
+        asr = ready and all(
+            (self.models / ("whisper-" + self.asr_model) / f).is_file() for f in required
+        )
         return {"voices": voices, "recognition": asr}
 
     async def _call(self, op: str, raw: bytes) -> bytes:
@@ -61,10 +66,14 @@ class SpeechEngine:
             process = None
             try:
                 process = await asyncio.create_subprocess_exec(
-                    str(self.python), str(ROOT / "adapters/speech_worker.py"),
-                    op, str(self.models),
-                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.DEVNULL, env=env,
+                    str(self.python),
+                    str(ROOT / "adapters/speech_worker.py"),
+                    op,
+                    str(self.models),
+                    stdin=asyncio.subprocess.PIPE,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    env=env,
                 )
                 output, _ = await asyncio.wait_for(process.communicate(raw), timeout=65)
                 if process.returncode or not output or len(output) > 16 * 1024 * 1024:
@@ -81,9 +90,10 @@ class SpeechEngine:
     async def tts(self, text: str, voice: str, speed: float) -> bytes:
         if voice not in self.status()["voices"]:
             raise SpeechError("speech_unavailable")
-        result = await self._call("tts", json.dumps(
-            {"text": text, "voice": voice, "speed": speed}, ensure_ascii=False
-        ).encode())
+        result = await self._call(
+            "tts",
+            json.dumps({"text": text, "voice": voice, "speed": speed}, ensure_ascii=False).encode(),
+        )
         if result[:4] != b"RIFF" or result[8:12] != b"WAVE":
             raise SpeechError("speech_failed")
         return result
@@ -96,6 +106,9 @@ class SpeechEngine:
             result = json.loads(output)
             if not isinstance(result["text"], str) or not 0 <= result["seconds"] <= 30:
                 raise ValueError()
-            return {"text": result["text"][:1200], "seconds": result["seconds"]}
+            response = {"text": result["text"][:1200], "seconds": result["seconds"]}
+            if result.get("warning") in ("clipping", "uncertain"):
+                response["warning"] = result["warning"]
+            return response
         except (ValueError, KeyError, TypeError):
             raise SpeechError("speech_failed") from None

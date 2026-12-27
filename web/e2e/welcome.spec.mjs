@@ -12,7 +12,7 @@ for (const width of [360, 640, 1320]) {
     page.on('pageerror', err => errors.push(err.message))
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
-      if (url.origin === baseURL && (!url.pathname.startsWith('/api/') || ['/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
+      if (url.origin === baseURL && (!url.pathname.startsWith('/api/') || ['/api/v1/session','/api/v1/topics','/api/v1/course','/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
       requests.push(url.href)
       return route.abort()
     })
@@ -58,7 +58,7 @@ test('language, keyboard access, mobile menu and browser history', async ({ page
   await exact(page, 'link', 'Leckék').click()
   await expect(page.locator('h1')).toHaveText('Leckék')
   await page.locator('.lesson-link').click()
-  await expect(page.locator('h2')).toHaveText('Szia!')
+  await expect(page.getByRole('heading',{name:'Szia!',exact:true})).toBeVisible()
   await page.goBack()
   await expect(page.locator('h1')).toHaveText('Leckék')
   await page.goBack()
@@ -70,7 +70,7 @@ test('language, keyboard access, mobile menu and browser history', async ({ page
 
 test('linked notes work offline and the vocabulary reveal resets on topic change', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 690 })
-  for (const [name, count] of [['explore', 4], ['history', 4], ['arts', 3], ['culture', 3], ['cuisine', 4]]) {
+  for (const [name, count] of [['explore', 4], ['history', 4], ['arts', 12], ['culture', 9], ['cuisine', 6]]) {
     await page.goto('/#/' + name)
     const links = page.locator('.topics a')
     await expect(links).toHaveCount(count)
@@ -78,7 +78,7 @@ test('linked notes work offline and the vocabulary reveal resets on topic change
       const link = links.nth(index)
       const expected = await link.locator('strong').innerText()
       await link.click()
-      await expect(page.locator('h2')).toHaveText(expected)
+      await expect(page.getByRole('heading',{name:expected,exact:true})).toBeVisible()
       await expect(page.locator('article footer a')).toHaveAttribute('href', /^https:\/\//)
       await exact(page, 'button', 'Show meaning').click()
       await expect(page.locator('.vocabulary [role=status]')).toBeVisible()
@@ -86,9 +86,9 @@ test('linked notes work offline and the vocabulary reveal resets on topic change
     }
   }
   await page.reload()
-  await expect(page.locator('h2')).toHaveText('Palacsinta')
+  await expect(page.locator('h2')).toHaveText('Töltött káposzta')
   await exact(page, 'button', 'Magyar').click()
-  await expect(page.locator('article p[lang=en]')).toBeVisible()
+  await expect(page.locator('article.reading > p[lang=en]')).toBeVisible()
 })
 
 test('scripted chat handles typing, suggestions, reset and navigation without sending messages', async ({ page, baseURL }) => {
@@ -100,7 +100,7 @@ test('scripted chat handles typing, suggestions, reset and navigation without se
     const url = new URL(req.url())
     const known = /^\/(?:|(?:sections|tulip|folk|sprig|stitches)\.svg|assets\/[\w-]+\.(?:js|css|woff2))$/
     if (url.origin === baseURL && !url.search && req.method() === 'GET' &&
-        !req.postData() && (known.test(url.pathname) || ['/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
+        !req.postData() && (known.test(url.pathname) || ['/api/v1/session','/api/v1/topics','/api/v1/course','/api/v1/chat/status','/api/v1/profiles','/api/v1/speech/status'].includes(url.pathname))) return route.continue()
     sent.push(req.method() + ' ' + url.pathname)
     return route.abort()
   })

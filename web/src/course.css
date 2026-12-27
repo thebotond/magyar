@@ -1,0 +1,308 @@
+.course,
+.task,
+.progress-view,
+.reading-extra,
+.reference,
+.sign-in {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.course input,
+.course select,
+.reference input,
+.reference select,
+.sign-in input,
+.reading-extra :is(input, textarea, select),
+.library-filter :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  background: #fffdf8;
+  border: 1px solid #b8c5b4;
+  color: var(--ink);
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+}
+.course h3,
+.reference h3,
+.reading-extra h3 {
+  font: 620 1.4rem var(--display);
+  margin: 0.35rem 0;
+}
+.shelf-nav,
+.profile-line,
+.profile-line form,
+.links,
+.task-line,
+.skill,
+.library-filter,
+.accents,
+.today {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.shelf-nav {
+  border-bottom: 1px solid var(--line);
+  gap: 1.25rem;
+}
+.shelf-nav a {
+  padding: 0.6rem 0;
+  border-bottom: 3px solid transparent;
+  font-weight: 700;
+}
+.shelf-nav [aria-current],
+.shelf-nav a:hover {
+  color: var(--paprika);
+  border-color: var(--paprika);
+}
+.profile-line,
+.task-line,
+.skill {
+  justify-content: space-between;
+}
+.profile-line label,
+.profile-line form {
+  max-width: 100%;
+}
+.profile-line .action {
+  min-height: 2.7rem;
+  padding: 0.7rem 1rem;
+}
+.today {
+  background: var(--evergreen);
+  color: var(--paper);
+  padding: 1.35rem;
+  border-radius: 1rem;
+  gap: 1.25rem;
+}
+.today .kicker {
+  color: #f3d998;
+}
+.today a {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.unit-grid,
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.15rem;
+}
+.unit {
+  padding: 1.5rem;
+  min-width: 0;
+  align-self: start;
+}
+.unit h2 {
+  margin: 0.25rem 0 1rem;
+}
+.lesson-row,
+.skill {
+  border-top: 1px solid var(--line);
+  padding: 0.8rem 0;
+}
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.lesson-row:hover,
+.skill a,
+.checks a {
+  color: var(--paprika);
+}
+.lesson-row small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.checks {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+.checks summary,
+.reference summary,
+.reading-extra summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.checks a {
+  display: inline-block;
+  margin: 0.6rem 0.8rem 0 0;
+  text-decoration: underline;
+}
+.checks p,
+.course small {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.task,
+.sign-in {
+  width: min(100%, 45rem);
+  margin: auto;
+}
+.task {
+  gap: 1.4rem;
+}
+.task h2 {
+  font-size: clamp(1.4rem, 3.7vw, 2rem);
+}
+.task progress {
+  accent-color: var(--evergreen);
+  width: 100%;
+  height: 0.55rem;
+}
+.task form {
+  display: grid;
+  gap: 1rem;
+}
+.task input {
+  font-size: 1.2rem;
+  padding: 1rem;
+}
+.links :is(a, button):not(.action),
+.answers button,
+.accents button,
+.reference button,
+.library-filter button {
+  padding: 0.57rem 0.9rem;
+  border-radius: 0.7rem;
+  min-height: 2.7rem;
+  border: 1px solid var(--line);
+  background: #fffcf3;
+  font-weight: 650;
+}
+.links button.play,
+.answers button[aria-pressed='true'],
+.reference button[aria-pressed='true'],
+.links [aria-pressed='true']:not(.action) {
+  color: white;
+  background: var(--evergreen);
+}
+.answers {
+  display: grid;
+  gap: 0.7rem;
+}
+.answers button {
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 3.2rem;
+}
+.links :is(a, button):hover,
+.answers button:hover,
+.accents button:hover,
+.reference button:hover {
+  border-color: var(--evergreen);
+}
+.accents {
+  gap: 0.45rem;
+}
+.accents button {
+  padding: 0.4rem;
+  min-width: 2.4rem;
+  font-size: 1.15rem;
+}
+.fix,
+.positive,
+.task blockquote,
+.reading-extra blockquote,
+.reference blockquote {
+  padding: 1rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #e8f0df;
+  margin: 0;
+}
+.fix {
+  background: #fff0d8;
+  color: #792c18;
+}
+.task blockquote,
+.reading-extra blockquote,
+.reference blockquote {
+  font: 550 1.4rem/1.45 var(--display);
+}
+.course [role='alert'],
+.sign-in [role='alert'] {
+  color: var(--paprika);
+}
+@media (max-width: 38rem) {
+  .shelf-nav {
+    gap: 0.7rem;
+    font-size: 0.91rem;
+  }
+  .profile-line form input {
+    flex: 1 1 8rem;
+    width: 100%;
+  }
+  .course .lesson-link img {
+    display: none;
+  }
+  .skill {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .course .lesson-link span {
+    padding: 0;
+  }
+  .task-line {
+    gap: 0.3rem;
+  }
+  .task .links {
+    gap: 0.5rem;
+  }
+  .task {
+    padding: 1rem;
+  }
+}
+.signout {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0;
+}
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: 0.4rem;
+}
+.reference-card {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.reference-card > div:last-child {
+  flex: 1 1 16rem;
+}
+.big-letter {
+  font: 650 clamp(4rem, 10vw, 7.5rem) var(--display);
+  color: var(--paprika);
+  min-width: 1.5em;
+  text-align: center;
+}
+.reference .links,
+.reference details[open] p {
+  margin-top: 1rem;
+}
+.reference details.panel {
+  padding: 1rem 1.3rem;
+}
+.recall {
+  margin: 0.8rem 0;
+  overflow-wrap: anywhere;
+}
+.recall blockquote {
+  margin: 1rem 0;
+  font: 550 1.35rem/1.5 var(--display);
+}
+.pilot-note {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

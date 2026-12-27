@@ -51,3 +51,11 @@ models/
 *.tar*
 *.bundle
 .github/workflows/
+*.gpg
+*.age
+*.next
+login.json
+acceptance.json
+review.csv
+mapping.csv
+private-key.csv

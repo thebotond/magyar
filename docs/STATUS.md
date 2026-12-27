@@ -2,6 +2,32 @@
 
 The private repository is [thebotond/magyar](https://github.com/thebotond/magyar). GitHub Actions was disabled before the first push. Keep all checks on the home PC or intended learner device. The app is available only on the host's loopback address.
 
+## Private pilot · 27 December 2026
+
+Open [the app](http://127.0.0.1:8421/) on the prepared host after `cd ~/magyarul && make open`. Set the household password there. Read the [learner guide](LEARNER.md), [owner runbook](OPERATIONS.md) and [measurements](SPEECH_AND_EVALUATION.md). The earlier entries below are historical.
+
+| Stage branch | Implemented and tested on the home PC | Outstanding for sign-off |
+| --- | --- | --- |
+| 01-bakery | Server marking, accent input, alternative orders, first attempts, retry, interrupted save and resumption in both interfaces | First-time learner experience, content and voice review |
+| 02-private-access | Password, sessions, origin, CSRF, expiry, pinned Windows launcher, disposable SSH server with positive forward, reconnect, denial and key revocation | Host changes are outside the approved scope. Windows private connection and real-device verification remain open. |
+| 03-progress | Distinct placement and unit forms, skill dates, replacements, retained outcomes, searchable reference and content editor | Independent syllabus and assessment review |
+| 04-sound | Two provisional local voices, eight contrasts, 772 fixed clips, a 160-clip comparison, opt-in recording and recognition | Two fluent listeners, learner ease, authorised reference, every clip and real-device recording |
+| 05-qualification | 320 model responses attempted, shuffled review sheets, strict scoring, approved-only lookup and writing comparison | Fluent review and learner clarity. Fast Gemma matched 7 of 12 specified repairs. Advice is experimental. |
+| 06-course | Six units, 24 lessons, 144 practice and 144 reserved questions, 36 replacements, six later transfers, 44 letters, twelve rule pairs and 35 paired topics including six recipes | Independent editorial, factual, rights, recipe and audio reviews. No entry is approved for retrieval yet. |
+| 07-recovery | Fresh installation twice, service start and stop, encrypted backup, new-directory restore, protected rollback and synthetic mixed browser exercise | Unassisted learner and partner pilot on the real route, private latency, accessibility and final approval |
+
+The old marker and learner database were checked before and after the trial restore. The previous checkout `f4d9768` and its matching snapshot booted in isolation. A synthetic non-empty round trip preserved all sampled profile, conversation, notebook, progress and scheduling records. A damaged copy failed safely. Login settings remain outside snapshots.
+
+Local evidence includes `make check`, `make content`, `make e2e`, `make rehearse`, `make verify-models`, `make verify-audio`, `make pilot`, `make recovery-rehearsal` and `./scripts/check_tunnel.sh`. The expanded tests cover 40 Python cases, 11 UI cases and 38 Chromium and Firefox cases. The seven choices and original artwork are preserved. The host-only PowerShell 7.4 parser accepted the Windows launcher. GitHub Actions was rechecked as disabled. The local release gate must remain closed until the review records exist. No release tag.
+
+The automated source probe reached 31 links and returned HTTP 403 on the four UNESCO World Heritage links. All entries work offline. Check those sources manually before editorial acceptance. The source records identify the draft authorship method. Separate language drafts do not establish independent human approval.
+
+**Next task.** Run the bakery lesson on the host with the learner, check both spoken versions and return the following day for the saved expression. Use the blinded review sheets before treating tutor or speech as qualified.
+
+---
+
+## Historical development record
+
 ## Welcome page · 22 December 2026
 
 The owner chose a general welcome page with seven independent destinations. Open [Magyarul](http://127.0.0.1:8421/), select a section, then use the logo to return home. The mobile menu and desktop header let you switch sections. [Setup and rollback](../README.md#start) are documented in the README.
@@ -55,7 +81,3 @@ The owner requested male and female speech, local microphone transcription, spok
 A pinned 26B A4B Gemma QAT candidate was downloaded into Magyarul's own directory and provisionally selected for lower latency. The final 80 synthetic case development evaluation returned 78 structured responses, with 22/40 exact error corrections and 19/20 valid inputs accepted (one failed structural validation). Warm median latency was 1.928 seconds. All 20 open questions received structured replies but their linguistic accuracy requires independent review. This is insufficient to qualify the model as a reliable autonomous language teacher. The new model choice and adaptive length controls expose a trade-off; the larger existing Gemma remains available. The synthetic speech benchmark favoured turbo over medium (15 vs 18 word edits over 46 reference words). The recogniser's output is editable, and pronunciation comparisons are word-level approximations only.
 
 See [voice provenance, evaluation method, and results](SPEECH_AND_EVALUATION.md). The local check includes 28 Python tests, 11 UI unit tests and 28 Chromium/Firefox tests. A real browser microphone smoke test used synthetic Piper speech with explicit opt-in. Both voices created valid audio; profile isolation and resume were tested with disposable data. Independent human language and pronunciation review, learner-device testing, authenticated remote access, independent scoring and earlier lesson stages remain outstanding. No qualified stage tag was created.
-
-## Next task
-
-Obtain qualified review and independently held-out Hungarian evaluation; return to **A pékségben**, with reviewed factual materials, audio and independent exercise scoring. Keep the welcome page independent of course progress.

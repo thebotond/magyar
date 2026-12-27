@@ -50,7 +50,7 @@ async def demo(tmp_path):
     web.mkdir()
     (web / "index.html").write_text("fixture")
     fake = FakeTutor()
-    app = create_app(db, web, tutor=fake)
+    app = create_app(db, web, private=False, tutor=fake)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url=ORIGIN, trust_env=False
     ) as client:

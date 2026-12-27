@@ -28,6 +28,7 @@ mkdir "$temp/empty"
 HOME="$temp/empty" .venv/bin/python -m adapters.inventory | tee "$temp/missing"
 [[ $(grep -c 'missing (optional)' "$temp/missing") == 6 ]]
 make check
+make content
 ./scripts/e2e.sh
 git diff --exit-code
 [[ -z $(git status --porcelain) ]]

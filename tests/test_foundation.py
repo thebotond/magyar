@@ -25,7 +25,7 @@ async def demo(tmp_path):
     web = tmp_path / "dist"
     web.mkdir()
     (web / "index.html").write_text("<title>Árvíztűrő tükörfúrógép</title>", encoding="utf-8")
-    transport = httpx.ASGITransport(app=create_app(db, web))
+    transport = httpx.ASGITransport(app=create_app(db, web,private=False))
     async with httpx.AsyncClient(
         transport=transport, base_url="http://127.0.0.1:8421", trust_env=False
     ) as client:
@@ -40,7 +40,7 @@ async def test_offline_page_and_health(demo):
         "status": "ok",
         "practice": "ready",
         "storage": "ready",
-        "lessons": "not_installed",
+        "lessons": "ready",
         "tutor": "disabled",
         "speech": "disabled",
     }
