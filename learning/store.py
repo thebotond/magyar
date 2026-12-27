@@ -24,6 +24,9 @@ DDL = [
     """CREATE TABLE IF NOT EXISTS notebook(
  profile TEXT REFERENCES profiles(id) ON DELETE CASCADE, tag TEXT, text TEXT, changed TEXT,
  PRIMARY KEY(profile,tag))""",
+    """CREATE TABLE IF NOT EXISTS cards(
+ profile TEXT, tag TEXT, due TEXT, gap INTEGER, PRIMARY KEY(profile,tag),
+ FOREIGN KEY(profile,tag) REFERENCES notebook(profile,tag) ON DELETE CASCADE)""",
     """CREATE TABLE IF NOT EXISTS outcomes(
  profile TEXT REFERENCES profiles(id) ON DELETE CASCADE, route TEXT, revision INTEGER,
  score TEXT, passed INTEGER, stamp TEXT, PRIMARY KEY(profile,route,revision))""",
@@ -83,6 +86,7 @@ def export(db, profile):
             ("skills", "profile"),
             ("outcomes", "profile"),
             ("notebook", "profile"),
+            ("cards", "profile"),
         ]
     }
     # Keep private export useful without providing a correctness oracle mid-assessment.

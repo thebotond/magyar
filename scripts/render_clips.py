@@ -17,11 +17,20 @@ def scripts():
         yield row[3]
     for row in rows("rules.psv"):
         yield from row[4:6]
+    for row in rows("contrasts.psv"):
+        yield from row[0:6:3]
+        yield from row[2:6:3]
+    yield "Egy pogácsa."
+    yield "Két pogácsa."
+    yield "Sajtos."
     yield from reserved_audio()
     for entry in json.loads(
         (Path(__file__).resolve().parents[1] / "content/topics.json").read_text()
     ):
         yield entry["audio"]
+        yield entry["hu"]["article"]
+        if "recipe" in entry:
+            yield entry["recipe"]["method"][1]
     for entry in LESSONS.values():
         for item in entry["items"]:
             yield item.sound

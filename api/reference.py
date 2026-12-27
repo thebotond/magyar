@@ -14,12 +14,20 @@ for number, row in enumerate(RULES):
         AUDIO[f"rule-{number}-{k}"] = row[k]
 
 
+CONTRASTS = rows("contrasts.psv")
+for number, row in enumerate(CONTRASTS):
+    for k in (0, 2, 3, 5):
+        AUDIO[f"contrast-{number}-{k}"] = row[k]
+for i, word in enumerate(("Egy pogácsa.", "Két pogácsa.", "Sajtos.")):
+    AUDIO[f"bakery-{i}"] = word
+
+
 def routes():
     router = APIRouter(prefix="/api/v1/reference")
 
     @router.get("")
     def index():
-        return {"letters": LETTERS, "rules": RULES}
+        return {"letters": LETTERS, "rules": RULES, "contrasts": CONTRASTS}
 
     @router.get("/{key}/{voice}")
     def hear(key: str, voice: str):

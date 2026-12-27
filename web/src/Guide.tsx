@@ -203,13 +203,13 @@ function Reading({
     [problem, fail] = useState(false),
     [message, msg] = useState(''),
     [draft, write] = useState<string>(),
-    [playing, mark] = useState(false)
+    [playing, mark] = useState('')
   const tag = 'topic.' + t.id,
     article = useRef<HTMLAudioElement | null>(null)
   function stop() {
     article.current?.pause()
     article.current = null
-    mark(false)
+    mark('')
   }
   useEffect(
     () => () => {
@@ -217,17 +217,22 @@ function Reading({
     },
     [],
   )
-  function listen() {
-    if (playing) {
+  function listen(part: string) {
+    const was = playing
+    stop()
+    if (was === part) {
       stop()
       return
     }
     fail(false)
-    const audio = new Audio(root + '/topics/' + t.id + '/clip/' + voice)
+    const audio = new Audio(
+      root + '/topics/' + t.id + '/clip/' + voice + '?part=' + part,
+    )
     article.current = audio
     audio.onended = stop
-    mark(true)
+    mark(part)
     audio.play().catch(() => {
+      if (article.current !== audio) return
       fail(true)
       stop()
     })
@@ -306,8 +311,8 @@ function Reading({
         <div className="phrase">
           <strong lang="hu">{t.audio}</strong>
           <div className="links">
-            <button onClick={listen}>
-              {playing
+            <button onClick={() => listen('phrase')}>
+              {playing === 'phrase'
                 ? hu
                   ? 'Leállítás'
                   : 'Stop'
@@ -315,6 +320,26 @@ function Reading({
                   ? '▶ Meghallgatás'
                   : '▶ Listen'}
             </button>
+            <button onClick={() => listen('reading')}>
+              {playing === 'reading'
+                ? hu
+                  ? 'Leállítás'
+                  : 'Stop'
+                : hu
+                  ? '▶ Magyar szöveg'
+                  : '▶ Hungarian article'}
+            </button>
+            {t.recipe && (
+              <button onClick={() => listen('method')}>
+                {playing === 'method'
+                  ? hu
+                    ? 'Leállítás'
+                    : 'Stop'
+                  : hu
+                    ? '▶ Elkészítés'
+                    : '▶ Method in Hungarian'}
+              </button>
+            )}
             <select
               aria-label={hu ? 'Hang' : 'Voice'}
               value={voice}
@@ -464,7 +489,7 @@ export function Guide({
   useEffect(() => {
     if (pid && item && all.some((t) => t.id === item))
       void update(key, item).catch(() => {})
-  }, [item, all, pid])
+  }, [item, all, pid, key])
   function change(v: Language) {
     sessionStorage.setItem('edition', v)
     choose(v)

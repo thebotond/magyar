@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { local, root } from './net'
 import type { Language } from './navigation'
-type Index = { letters: string[][]; rules: string[][] }
+type Index = { letters: string[][]; rules: string[][]; contrasts: string[][] }
 const plain = (v: string) =>
   v
     .toLocaleLowerCase('hu')
@@ -15,6 +15,9 @@ export function Reference({ lang }: { lang: Language }) {
     [voice, select] = useState('anna'),
     [failed, fail] = useState(false),
     [slow, speed] = useState(false),
+    [pairIndex, selectPair] = useState(0),
+    [target, setTarget] = useState<number>(),
+    [guess, setGuess] = useState<number>(),
     [quiz, start] = useState<number>(),
     [response, answer] = useState('')
   const a = useRef<HTMLAudioElement | null>(null)
@@ -22,20 +25,34 @@ export function Reference({ lang }: { lang: Language }) {
     local<Index>('/reference')
       .then(set)
       .catch(() => fail(true))
-    return () => a.current?.pause()
+    return () => {
+      a.current?.pause()
+      a.current = null
+    }
   }, [])
-  function play(key: string) {
+  function play(key: string, ...sequence: string[]) {
     fail(false)
     a.current?.pause()
     const player = new Audio(root + '/reference/' + key + '/' + voice)
     a.current = player
     player.playbackRate = slow ? 0.85 : 1
     player.preservesPitch = true
+    player.onended = () => {
+      if (player === a.current && sequence.length)
+        play(sequence[0], ...sequence.slice(1))
+    }
     player.play().catch(() => {
       if (player === a.current) fail(true)
     })
   }
+  useEffect(() => {
+    a.current?.pause()
+    setGuess(undefined)
+    setTarget(undefined)
+  }, [pairIndex, voice, slow])
   if (!data) return <p role="status">{failed ? '… ×' : '…'}</p>
+  const sounds = data.contrasts[pairIndex],
+    prefix = 'contrast-' + pairIndex + '-'
   const r = data.letters[active],
     pair = [active, data.letters.findIndex((v) => v[0] === r[7])].sort(
       (x, y) => x - y,
@@ -154,6 +171,80 @@ export function Reference({ lang }: { lang: Language }) {
             : 'Clip unavailable. The written examples are still available.'}
         </p>
       )}
+      <h2>{hu ? 'Melyiket hallod?' : 'Which word did you hear?'}</h2>
+      <section className="panel">
+        <div className="task-line">
+          <select
+            value={pairIndex}
+            aria-label={hu ? 'Szópár' : 'Word pair'}
+            onChange={(e) => selectPair(Number(e.target.value))}
+          >
+            {data.contrasts.map((c, i) => (
+              <option key={i} value={i}>
+                {c[0]} / {c[3]}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => {
+              const chosen =
+                (crypto.getRandomValues(new Uint8Array(1))[0] % 2) * 3
+              setGuess(undefined)
+              setTarget(chosen)
+              play(prefix + chosen)
+            }}
+          >
+            {hu ? '▶ Új hangminta' : '▶ New sample'}
+          </button>
+        </div>
+        <p>{sounds[hu ? 7 : 6]}</p>
+        {target !== undefined && (
+          <div className="links">
+            {[0, 3].map((i) => (
+              <button
+                key={i}
+                aria-pressed={guess === i}
+                onClick={() => setGuess(i)}
+              >
+                {sounds[hu ? i : i + 1]}
+              </button>
+            ))}
+            <button onClick={() => play(prefix + target)}>
+              {hu ? 'Ismétlés' : 'Replay sample'}
+            </button>
+          </div>
+        )}
+        {guess !== undefined && target !== undefined && (
+          <p role="status">
+            {guess === target
+              ? hu
+                ? 'Helyes'
+                : 'Correct'
+              : hu
+                ? 'Ezt hallottad'
+                : 'You heard'}{' '}
+            · {sounds[target]}
+          </p>
+        )}
+        <details>
+          <summary>
+            {hu ? 'Mondat, szó, mondat' : 'Sentence, word, sentence'}
+          </summary>
+          <div className="links">
+            {[0, 3].map((i) => (
+              <button
+                lang="hu"
+                key={i}
+                onClick={() =>
+                  play(prefix + (i + 2), prefix + i, prefix + (i + 2))
+                }
+              >
+                ▶ {sounds[i + 2]}
+              </button>
+            ))}
+          </div>
+        </details>
+      </section>
       <h2>{hu ? 'Miért így mondjuk?' : 'Why do we say it this way?'}</h2>
       {data.rules.map(
         (rule, i) =>

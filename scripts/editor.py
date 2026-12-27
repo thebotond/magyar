@@ -95,6 +95,11 @@ def validate():
         if item.choices:
             require(len(set(map(normal, item.choices))) == len(item.choices), "Repeated choice")
             require(sum(item.correct(c) for c in item.choices) == 1, "Ambiguous multiple choice")
+    contrasts = rows("contrasts.psv")
+    require(
+        len(contrasts) == 8 and all(len(r) == 8 and all(r) and r[0] != r[3] for r in contrasts),
+        "Incomplete contrast",
+    )
     letters = rows("alphabet.psv")
     require([x[0] for x in letters] == ALPHABET, "Alphabet order")
     require(all(len(x) == 8 and all(x) and x[7] in ALPHABET for x in letters), "Letter field")

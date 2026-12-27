@@ -14,7 +14,7 @@ from api.profiles import ident
 from api.speech import parse
 from api.tutor import StrictModel
 from learning import store as clock
-from learning.catalog import DOMAINS, REVISION, UNITS, options, passed
+from learning.catalog import DOMAINS, GAPS, REVISION, UNITS, options, passed
 from learning.clips import audio_key, audio_root, ready_audio
 from learning.syllabus import LESSONS, activities
 
@@ -44,6 +44,12 @@ class Play(StrictModel):
 class Note(StrictModel):
     tag: str = Field(pattern=r"^[a-zA-Z0-9_.-]{1,80}$")
     text: str = Field(max_length=2500)
+
+
+class Recall(StrictModel):
+    tag: str = Field(pattern=r"^[a-zA-Z0-9_.-]{1,80}$")
+    due: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    recalled: bool
 
 
 def fresh():
@@ -328,6 +334,12 @@ def routes(store, origin):
                 "skills": skills,
                 "results": results,
                 "checks": checks,
+                "cards": {
+                    r["tag"]: r["due"]
+                    for r in db.execute(
+                        "SELECT tag,due FROM cards WHERE profile=? ORDER BY due", (p,)
+                    )
+                },
                 "notes": {
                     r["tag"]: r["text"]
                     for r in db.execute("SELECT tag,text FROM notebook WHERE profile=?", (p,))
@@ -453,9 +465,36 @@ def routes(store, origin):
                     "INSERT OR REPLACE INTO notebook VALUES(?,?,?,?)",
                     (p, d.tag, d.text.strip(), clock.instant().isoformat()),
                 )
+                if d.tag.startswith(("word.", "chat.")):
+                    db.execute(
+                        "INSERT OR REPLACE INTO cards VALUES (?,?,?,0)",
+                        (p, d.tag, (clock.day() + timedelta(days=1)).isoformat()),
+                    )
             else:
                 db.execute("DELETE FROM notebook WHERE profile=? AND tag=?", (p, d.tag))
         return {"saved": True}
+
+    @router.post("/recall/{profile}")
+    async def recall(profile: str, request: Request):
+        """These self-ratings can move a flashcard, never an assessment or a skill."""
+        check(request)
+        p = ident(profile)
+        d = await parse(request, Recall)
+        with store.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            store.require(db, p)
+            now = clock.day()
+            row = db.execute(
+                "SELECT gap FROM cards WHERE profile=? AND tag=? AND due=?", (p, d.tag, d.due)
+            ).fetchone()
+            if not row or d.due > str(now):
+                conflict()
+            gap = min(row["gap"] + 1, len(GAPS) - 1) if d.recalled else 0
+            due = str(now + timedelta(days=GAPS[gap]))
+            db.execute(
+                "UPDATE cards SET gap=?,due=? WHERE profile=? AND tag=?", (gap, due, p, d.tag)
+            )
+            return {"due": due}
 
     @router.post("/me/export/{profile}")
     def download(profile: str, request: Request):

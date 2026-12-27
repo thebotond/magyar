@@ -51,6 +51,7 @@ type Today = {
   skills: { lesson: string; domain: string; due: string; days: number }[]
   counts: { domain: string; total: number; unaided: number; helped: number }[]
   notes: Record<string, string>
+  cards: Record<string, string>
 }
 const domain = (key: string, hu: boolean) =>
   ({
@@ -157,7 +158,11 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
     <div className="profile-line">
       <label>
         {hu ? 'Tanuló' : 'Learner'}{' '}
-        <select value={pid} onChange={(e) => select(e.target.value)}>
+        <select
+          disabled={busy}
+          value={pid}
+          onChange={(e) => select(e.target.value)}
+        >
           <option value="">
             {hu
               ? 'Válassz vagy hozz létre profilt'
@@ -197,6 +202,22 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
       today?.skills.filter((s) => s.due <= today.date).map((s) => s.lesson),
     ),
   ]
+  const dueCards = Object.entries(today?.cards || {}).filter(
+    ([, d]) => d <= (today?.date || ''),
+  )
+  const dueCount = due.length + dueCards.length
+  async function recall(tag: string, due: string, recalled: boolean) {
+    try {
+      setBusy(true)
+      await local('/recall/' + pid, { tag, due, recalled })
+      const data = await local<Today>('/today/' + pid)
+      if (pid === learnerId()) setToday(data)
+    } catch {
+      setFailure(true)
+    } finally {
+      setBusy(false)
+    }
+  }
   const label = (id: string) =>
     info.lessons[id.replace(/^review-/, '')]?.title[l] ||
     (id === 'placement'
@@ -238,12 +259,33 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
         <div className="progress-view">
           <h2>{hu ? 'Mai ismétlés' : 'Today’s review'}</h2>
           <div className="links">
-            {due.length ? (
-              due.map((id) => go('review-' + id))
-            ) : (
+            {due.map((id) => go('review-' + id))}
+            {!dueCount && (
               <p>{hu ? 'Ma nincs esedékes feladat.' : 'Nothing due today.'}</p>
             )}
           </div>
+          {dueCards.map(([tag, when]) => (
+            <details className="panel recall" key={tag}>
+              <summary>
+                {hu
+                  ? 'Idézd fel a mentett kifejezést!'
+                  : 'Recall your saved expression'}{' '}
+                · {today.notes[tag].slice(0, 2)}…
+              </summary>
+              <blockquote lang="hu">{today.notes[tag]}</blockquote>
+              <div className="links">
+                <button
+                  disabled={busy}
+                  onClick={() => recall(tag, when, false)}
+                >
+                  {hu ? 'Holnap újra' : 'Again tomorrow'}
+                </button>
+                <button disabled={busy} onClick={() => recall(tag, when, true)}>
+                  {hu ? 'Emlékeztem rá' : 'I remembered'}
+                </button>
+              </div>
+            </details>
+          ))}
           <div className="counts">
             {today.counts.map((c) => (
               <section key={c.domain} className="panel">
@@ -279,6 +321,7 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
             .map(([k, v]) => (
               <div key={k} className="skill">
                 <span>{v}</span>
+                {today.cards[k] && <time>{today.cards[k]}</time>}
                 <button
                   className="text-button"
                   onClick={async () => {
@@ -317,7 +360,7 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
       )}
       {!item && (
         <>
-          {today && (current || due.length > 0) && (
+          {today && (current || dueCount > 0) && (
             <div className="today">
               <div className="kicker">{hu ? 'Ma' : 'Today'}</div>
               {current &&
@@ -325,10 +368,10 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
                   current.route,
                   (hu ? 'Folytatás · ' : 'Resume · ') + label(current.route),
                 )}{' '}
-              {due.length > 0 &&
+              {dueCount > 0 &&
                 go(
                   'progress',
-                  String(due.length) + (hu ? ' ismétlés' : ' due for review'),
+                  String(dueCount) + (hu ? ' ismétlés' : ' due for review'),
                 )}
             </div>
           )}
@@ -584,6 +627,18 @@ function Exercise({
       lock(false)
     }
   }
+  async function example(index: number) {
+    stop()
+    fail('')
+    const player = new Audio(root + '/reference/bakery-' + index + '/' + voice)
+    audio.current = player
+    player.onended = stop
+    try {
+      await player.play()
+    } catch {
+      if (player === audio.current) fail('audio')
+    }
+  }
   function accent(c: string) {
     const e = input.current
     if (!e) return
@@ -783,6 +838,20 @@ function Exercise({
               <option value="imre">Imre</option>
             </select>
           )}
+        </div>
+      )}
+      {route === '2-1' && s.kind === 'meaning' && (
+        <div className="links">
+          {['Egy pogácsa', 'Két pogácsa', 'Sajtos'].map((value, i) => (
+            <button key={value} onClick={() => example(i)} lang="hu">
+              ▶ {value}
+            </button>
+          ))}
+          <p>
+            {hu
+              ? 'Számnév után egyes szám áll. A sajtos elején s hangot hallasz.'
+              : 'After a number, keep the noun singular. Listen for the sh sound at the start of sajtos.'}
+          </p>
         </div>
       )}
       {s.script && <blockquote lang="hu">{s.script}</blockquote>}
