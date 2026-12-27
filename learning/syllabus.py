@@ -58,7 +58,7 @@ def build_unit(unit):
     ]
 
 
-for number in [2]:
+for number in range(1,7):
     build_unit(number)
 
 
