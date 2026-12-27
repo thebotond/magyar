@@ -30,6 +30,7 @@ type Step = {
   plays: number
   replaceable: boolean
   script?: string
+  canHint: boolean
   hint?: Pair
   prompt: Pair
   example?: string
@@ -330,6 +331,11 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
                 )}
             </div>
           )}
+          <p className="pilot-note">
+            {hu
+              ? 'Próbaváltozat · A feladatok és a gépi hangok ellenőrzés alatt állnak.'
+              : 'Pilot course · Exercises and synthetic voices are awaiting review.'}
+          </p>
           <div className="unit-grid">
             {info.units.map((title, i) => {
               const u = String(i + 1),
@@ -394,8 +400,26 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
                               : ' · practice'
                             : ''),
                       )}
+                      {today?.progress[a]?.done &&
+                        !today?.results[a] &&
+                        !check.b &&
+                        !today?.progress[b] && (
+                          <p>
+                            {hu
+                              ? 'Gyakorolj ebben az egységben a B feladatsor előtt!'
+                              : 'Complete one unaided exercise in this unit to open form B.'}
+                          </p>
+                        )}
                       {(check.b || today?.progress[b]) &&
-                        go(b, hu ? 'B feladatsor' : 'Form B')}
+                        go(
+                          b,
+                          (hu ? 'B feladatsor' : 'Form B') +
+                            (today?.progress[b]?.done
+                              ? hu
+                                ? ' · gyakorlás'
+                                : ' · practice'
+                              : ''),
+                        )}
                       {today?.results[a] &&
                         !today.results[a].passed &&
                         !check.b &&
@@ -518,7 +542,7 @@ function Exercise({
       if (!alive.current) return
       pending.current = null
       set(d)
-      if (d.step !== s.step || op === 'flag') {
+      if (d.step !== s.step || data.op === 'flag') {
         write('')
         speaker(d.voice)
       }
@@ -638,6 +662,7 @@ function Exercise({
                 ? 'Készen vagy!'
                 : 'Complete'}
         </h2>
+        {route.startsWith('transfer-') && feedback}
         {placement ? (
           <a
             className="text-button"
@@ -699,6 +724,7 @@ function Exercise({
         {error}
       </article>
     )
+  const needsPlay = exam && s.listen && !s.unscored && !s.plays
   const limit = exam && !s.unscored && s.plays >= 2
   return (
     <article className="panel task">
@@ -742,7 +768,7 @@ function Exercise({
           <button disabled={blocked || limit} onClick={() => play(s, true)}>
             {hu ? 'Lassan' : 'Slow replay'}
           </button>
-          {exam ? (
+          {exam && !s.unscored ? (
             <span>{s.plays} / 2</span>
           ) : (
             <select
@@ -760,7 +786,7 @@ function Exercise({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (answer.trim() && !blocked) void act('submit')
+          if (answer.trim() && !blocked && !needsPlay) void act('submit')
         }}
       >
         {s.choices.length ? (
@@ -808,10 +834,13 @@ function Exercise({
         {s.hint && <p>{s.hint[l]}</p>}
         {s.example && s.correct === undefined && <p lang="hu">{s.example}</p>}
         <div className="links">
-          <button className="action" disabled={blocked || !answer.trim()}>
+          <button
+            className="action"
+            disabled={blocked || needsPlay || !answer.trim()}
+          >
             {hu ? 'Ellenőrzés' : exam ? 'Submit answer' : 'Check answer'}
           </button>
-          {!exam && (
+          {s.canHint && (
             <button
               type="button"
               disabled={blocked}
@@ -829,7 +858,7 @@ function Exercise({
               {hu ? 'Szöveg' : 'Transcript'}
             </button>
           )}
-          {s.correct === false && !exam && (
+          {s.correct === false && !exam && !placement && (
             <button
               type="button"
               disabled={blocked}

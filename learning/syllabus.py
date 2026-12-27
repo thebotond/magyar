@@ -1,6 +1,5 @@
 """Read the versioned practice syllabus. Reserved forms never enter the tutor context."""
 
-
 from learning.catalog import DOMAINS, Item, lesson, rows
 
 LESSONS = {"2-1": lesson(rows("bakery.psv")[0])}
@@ -58,7 +57,7 @@ def build_unit(unit):
     ]
 
 
-for number in range(1,7):
+for number in range(1, 7):
     build_unit(number)
 
 

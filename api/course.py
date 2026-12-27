@@ -2,8 +2,9 @@
 
 import json
 import secrets
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
@@ -91,6 +92,8 @@ def view(route, state, token):
         "total": len(tasks),
         **{k: state[k] for k in ("done", "step", "turn", "plays", "aided", "unscored", "first")},
     }
+    if exam and not state["done"]:
+        data.pop("first")
     if state["done"]:
         data.update(
             score=state["score"], passed=exam and not state["unscored"] and passed(state["score"])
@@ -109,6 +112,7 @@ def view(route, state, token):
         voice=task.voice,
         listen=bool(task.sound),
         prelude=bool(task.prelude),
+        canHint=bool(task.hint) and not exam,
         available=bool(task.sound and ready_audio(task.sound, task.voice)),
         replaceable=exam and task.domain not in state["used"] and not state["aided"],
     )
@@ -138,20 +142,34 @@ def can_start(db, p, route):
             return False
         if route.endswith("b"):
             first = results.get(f"check-{unit}-a")
-            if not first or first["passed"]:
+            if first and first["passed"]:
                 return False
-            weak = DOMAINS[first["score"].index(min(first["score"]))]
+            if first:
+                since = first["stamp"]
+                weak = DOMAINS[first["score"].index(min(first["score"]))]
+            else:
+                # Form A viewed with transcript counts as used, never as a test score.
+                run = db.execute(
+                    "SELECT state,changed FROM runs WHERE profile=? AND route=? AND revision=?",
+                    (p, f"check-{unit}-a", REVISION),
+                ).fetchone()
+                if not run or not json.loads(run["state"])["done"]:
+                    return False
+                since, weak = run["changed"], None
             return bool(
                 db.execute(
-                    """SELECT 1 FROM attempts WHERE profile=? AND route LIKE ?
-              AND stamp>? AND correct=1 AND domain=? AND aided=0""",
-                    (p, unit + "-%", first["stamp"], weak),
+                    """SELECT 1 FROM attempts WHERE profile=? AND (route LIKE ? OR route LIKE ?)
+              AND stamp>? AND correct=1 AND (? IS NULL OR domain=?) AND aided=0
+              AND revision=? AND first_try=1""",
+                    (p, unit + "-%", "review-" + unit + "-%", since, weak, weak, REVISION),
                 ).fetchone()
             )
     if route.startswith("transfer-"):
         return any(
             result["passed"]
-            and date.fromisoformat(result["stamp"][:10]) + timedelta(days=7) <= clock.day()
+            and datetime.fromisoformat(result["stamp"]).astimezone(ZoneInfo("Europe/London")).date()
+            + timedelta(days=7)
+            <= clock.day()
             for key, result in results.items()
             if key.startswith("check-" + route[-1] + "-")
         )
@@ -173,6 +191,11 @@ def remember(db, p, route, state):
         )
 
 
+def independent(route, s):
+    # Delayed repeats within the same lesson never become fresh evidence.
+    return not s["tries"] and (route not in LESSONS or s["step"] < len(LESSONS[route]["items"]))
+
+
 def mark(db, p, data, route, s):
     tasks, i, exam = material(route, s)
     item = tasks[i]
@@ -188,6 +211,10 @@ def mark(db, p, data, route, s):
         s["replaced"][str(i)] = item.domain
         s.update(plays=0, tries=0)
     elif data.op in ("hint", "script", "solution"):
+        if data.op == "script" and not item.sound:
+            conflict()
+        if data.op == "hint" and (exam or not item.hint):
+            conflict()
         if data.op == "solution" and (exam or not s["tries"]):
             conflict()
         if exam:
@@ -201,7 +228,9 @@ def mark(db, p, data, route, s):
         if not data.answer.strip():
             raise HTTPException(422, "Enter an answer")
         right = item.correct(data.answer)
-        first = not s["tries"]
+        if exam and item.sound and not s["unscored"] and not s["plays"]:
+            raise HTTPException(422, "Play this item first, or reveal the transcript for practice.")
+        first = independent(route, s)
         if first and right and not s["aided"]:
             s["score"][DOMAINS.index(item.domain)] += 1
             s["first"] += 1
@@ -309,7 +338,8 @@ def routes(store, origin):
                         """SELECT domain,count(*) AS total,
                   sum(first_try*correct*(1-aided)) AS unaided,
                sum(aided) AS helped FROM attempts
-                  WHERE profile=? AND json_extract(request,'$.op')='submit' GROUP BY domain""",
+                  WHERE profile=? AND route NOT LIKE 'check-%'
+                  AND json_extract(request,'$.op')='submit' GROUP BY domain""",
                         (p,),
                     )
                 ],
@@ -360,7 +390,8 @@ def routes(store, origin):
                 return json.loads(old["result"])
             route, s = find(db, p, data.token, data.step)
             item = activities(route, s)[s["step"]]
-            first, aided = not s["tries"], s["aided"]
+            first, aided = independent(route, s), s["aided"]
+            plays = s["plays"]
             extra = mark(db, p, data, route, s)
             saved = {**view(route, s, data.token), **extra}
             clock.put_run(db, p, route, data.token, REVISION, s)
@@ -381,6 +412,7 @@ def routes(store, origin):
                     json.dumps(saved),
                 ),
             )
+            db.execute("INSERT INTO replays VALUES (?,?,?)", (p, data.id, plays))
             return saved
 
     @router.post("/listen/{profile}")

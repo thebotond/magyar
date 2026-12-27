@@ -15,6 +15,9 @@ DDL = [
  profile TEXT REFERENCES profiles(id) ON DELETE CASCADE, id TEXT, request TEXT,
  route TEXT, task TEXT, revision INTEGER, domain TEXT, first_try INTEGER, aided INTEGER,
  correct INTEGER, stamp TEXT, result TEXT, PRIMARY KEY(profile,id))""",
+    """CREATE TABLE IF NOT EXISTS replays(
+ profile TEXT, id TEXT, plays INTEGER NOT NULL, PRIMARY KEY(profile,id),
+ FOREIGN KEY(profile,id) REFERENCES attempts(profile,id) ON DELETE CASCADE)""",
     """CREATE TABLE IF NOT EXISTS skills(
  profile TEXT REFERENCES profiles(id) ON DELETE CASCADE, lesson TEXT, domain TEXT,
  gap INTEGER, due TEXT, success TEXT, days INTEGER, PRIMARY KEY(profile,lesson,domain))""",
@@ -69,15 +72,22 @@ def schedule(db, profile, lesson, domain, success, today):
 
 
 def export(db, profile):
-    return {
+    report = {
         table: [dict(r) for r in db.execute(f"SELECT * FROM {table} WHERE {key}=?", (profile,))]
         for table, key in [
             ("profiles", "id"),
             ("conversations", "profile_id"),
             ("runs", "profile"),
             ("attempts", "profile"),
+            ("replays", "profile"),
             ("skills", "profile"),
             ("outcomes", "profile"),
             ("notebook", "profile"),
         ]
     }
+    # Keep private export useful without providing a correctness oracle mid-assessment.
+    for attempt in report["attempts"]:
+        if attempt["route"].startswith("check-"):
+            attempt.pop("correct")
+            attempt.pop("result")
+    return report
