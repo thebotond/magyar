@@ -22,6 +22,8 @@ export function useSpeech(onText:(text:string,autoSend:boolean)=>void) {
   const [heard,setHeard]=useState<string|null>(null)
   const [comparison,setComparison]=useState<Alignment|null>(null)
   const [practiceOpen,setPracticeOpen]=useState(false)
+  const [take,setTake]=useState<{blob:Blob,url:string,target:string}|null>(null)
+  useEffect(()=>()=>{if(take)URL.revokeObjectURL(take.url)},[take])
   const recording=useRef<Recording|null>(null)
   const audio=useRef<{element:HTMLAudioElement,url:string}|null>(null)
   const speaking=useRef<AbortController|null>(null)
@@ -72,12 +74,32 @@ export function useSpeech(onText:(text:string,autoSend:boolean)=>void) {
     r.stream.getTracks().forEach(t=>t.stop())
     if(discard){recording.current=null;setPhase('')}
   }
+  async function transcribe(blob:Blob,target:string|null){
+    if(!consent||transcription.current||!status.recognition)return
+    stopPlayback();setError('')
+        const abort=new AbortController();transcription.current=abort;setPhase('transcribing')
+        try{
+          const response=await fetch(root+'/recognise',{method:'POST',headers:{'Content-Type':blob.type,'X-Magyarul-Consent':'yes'},body:blob,signal:abort.signal})
+          if(!response.ok)throw Error('recognise')
+          const result=await response.json() as {text:string}
+          if(!alive.current||abort.signal.aborted)return
+          if(!result.text.trim()){setError('silence');return}
+          if(target!==null){
+            setHeard(result.text)
+            const compared=await fetch(root+'/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference:target,transcript:result.text}),signal:abort.signal})
+            if(!compared.ok)throw Error('recognise')
+            const data=await compared.json() as Alignment
+            if(alive.current&&!abort.signal.aborted)setComparison(data)
+          }else onText(result.text,autoSend)
+        }catch{if(!abort.signal.aborted&&alive.current)setError('recognise')}
+        finally{if(transcription.current===abort){transcription.current=null;if(alive.current)setPhase('')}}
+  }
   async function record(practice:boolean){
-    if(!consent||!status.recognition||recording.current||acquiring.current||transcription.current)return
+    if(!consent||(!practice&&!status.recognition)||recording.current||acquiring.current||transcription.current)return
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){setError('unsupported');return}
     stopPlayback();setError('');setPhase('permission');acquiring.current=true
     const target=practice?reference.trim():null
-    if(practice){setHeard(null);setComparison(null)}
+    if(practice)clearPractice()
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false})
       if(!alive.current){stream.getTracks().forEach(t=>t.stop());return}
@@ -97,32 +119,23 @@ export function useSpeech(onText:(text:string,autoSend:boolean)=>void) {
         if(r.discard||!alive.current)return
         const blob=new Blob(chunks,{type:(recorder.mimeType||chunks[0]?.type||'audio/webm').split(';')[0]})
         if(!blob.size){setError('record');setPhase('');return}
-        const abort=new AbortController();transcription.current=abort;setPhase('transcribing')
-        try{
-          const response=await fetch(root+'/recognise',{method:'POST',headers:{'Content-Type':blob.type,'X-Magyarul-Consent':'yes'},body:blob,signal:abort.signal})
-          if(!response.ok)throw Error('recognise')
-          const result=await response.json() as {text:string}
-          if(!alive.current||abort.signal.aborted)return
-          if(!result.text.trim()){setError('silence');return}
-          if(target!==null){
-            setHeard(result.text)
-            const compared=await fetch(root+'/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference:target,transcript:result.text}),signal:abort.signal})
-            if(!compared.ok)throw Error('recognise')
-            const data=await compared.json() as Alignment
-            if(alive.current&&!abort.signal.aborted)setComparison(data)
-          }else onText(result.text,autoSend)
-        }catch{if(!abort.signal.aborted&&alive.current)setError('recognise')}
-        finally{if(transcription.current===abort){transcription.current=null;if(alive.current)setPhase('')}}
+        if(target!==null){
+          setTake({blob,url:URL.createObjectURL(blob),target})
+          setPhase('')
+          return
+        }
+        await transcribe(blob,null)
+
       }
-      recorder.start();r.timer=window.setTimeout(()=>stopRecord(),25000);setPhase('recording')
+      recorder.start();r.timer=window.setTimeout(()=>stopRecord(),practice?15000:25000);setPhase('recording')
     }catch{if(recording.current)stopRecord(true);if(alive.current){setError('permission');setPhase('')}}
     finally{acquiring.current=false}
   }
-  function practice(text:string){setReference(text.slice(0,500));setHeard(null);setComparison(null);setPracticeOpen(true)}
-  function clearPractice(){setHeard(null);setComparison(null)}
+  function practice(text:string){setReference(text.slice(0,500));clearPractice();setPracticeOpen(true)}
+  function clearPractice(){setHeard(null);setComparison(null);setTake(null)}
   function resetPractice(){clearPractice();setReference(defaultPhrase);setPracticeOpen(false)}
   return {status,voice,setVoice,speed,setSpeed,auto,setAuto,autoSend,setAutoSend,consent,setConsent,phase,error,reference,setReference,heard,comparison,practiceOpen,setPracticeOpen,
-    play,stopPlayback,record,stopRecord,practice,clearPractice,resetPractice}
+    play,stopPlayback,record,stopRecord,practice,clearPractice,resetPractice,take,transcribe}
 }
 export type Speech=ReturnType<typeof useSpeech>
 
@@ -166,7 +179,7 @@ export function VoiceComposer({s,lang,disabled}:{s:Speech;lang:Language;disabled
     error:'Speech could not be processed. Check microphone permissions or try again.',silence:'No speech was recognised. Try again.',stopAudio:'Stop audio'
   }
   return <div className="voice-box">
-    {s.status.recognition&&<label className="voice-check"><input type="checkbox" checked={s.consent} disabled={capturing||disabled} onChange={e=>s.setConsent(e.target.checked)}/>{t.consent}</label>}
+    {<label className="voice-check"><input type="checkbox" checked={s.consent} disabled={capturing||disabled} onChange={e=>{s.setConsent(e.target.checked);if(!e.target.checked)s.clearPractice()}}/>{t.consent}</label>}
     <div className="voice-toolbar">
       {s.status.recognition&&!capturing&&<button type="button" className="voice-button" disabled={!s.consent||disabled} onClick={()=>void s.record(false)}>🎙 {t.record}</button>}
       {s.phase==='recording'&&<>
@@ -177,17 +190,23 @@ export function VoiceComposer({s,lang,disabled}:{s:Speech;lang:Language;disabled
       {capturing&&<span role="status" className="muted">{s.phase==='recording'?t.recording:s.phase==='permission'?t.permission:t.working}</span>}
     </div>
     {!!s.error&&<p role="alert" className="chat-error">{s.error==='silence'?t.silence:t.error}</p>}
-    {s.status.recognition&&<details open={s.practiceOpen} onToggle={e=>s.setPracticeOpen(e.currentTarget.open)} className="practice-box">
+    {<details open={s.practiceOpen} onToggle={e=>{s.setPracticeOpen(e.currentTarget.open);if(!e.currentTarget.open)s.clearPractice()}} className="practice-box">
       <summary>{t.practice}</summary>
       <label className="tutor-setting">{t.reference}<textarea rows={2} maxLength={500} disabled={capturing||disabled} value={s.reference} onChange={e=>{s.setReference(e.target.value);s.clearPractice()}}/></label>
       <div className="voice-toolbar">
         {!!s.status.voices.length&&<button type="button" className="voice-button" disabled={capturing||disabled||!s.reference.trim()} onClick={()=>void s.play(s.reference)}>{t.play}</button>}
         {!capturing&&<button type="button" className="voice-button" disabled={!s.consent||disabled||!s.reference.trim()} onClick={()=>void s.record(true)}>{hu?'Mondd el':'Repeat phrase'}</button>}
       </div>
+      <p className="muted">{hu?'Legfeljebb 15 másodperc. Mikrofon nélkül mondd el a társadnak, majd hallgassátok meg a mintát!':'Up to 15 seconds. Without a microphone, say it to a partner and compare with the example.'}</p>
+      {s.take&&<div className="voice-toolbar">
+        <audio controls aria-label={hu?'Saját felvétel':'Your recording'} style={{maxWidth:'100%'}} src={s.take.url}/>
+        {s.status.recognition&&<button className="voice-button" type="button" disabled={capturing||disabled||!s.consent} onClick={()=>{if(s.take)void s.transcribe(s.take.blob,s.take.target)}}>{hu?'Mit mondtam?':'Check what I said'}</button>}
+        <button type="button" disabled={capturing} className="text-button" onClick={s.clearPractice}>{t.cancel}</button>
+      </div>}
       {s.heard!==null&&<div className="pronunciation-result">
         <strong>{t.heard}</strong><p lang="hu">{s.heard}</p>
         {s.comparison&&<div className="word-alignment">{s.comparison.words.map((w,i)=><span className={'word-'+w.kind} key={i} lang="hu">{w.kind==='match'?w.target:w.kind==='missing'?w.target+' → —':w.kind==='extra'?'— → '+w.heard:w.target+' → '+w.heard}</span>)}</div>}
-        <p className="muted">{t.note}</p><p className="muted">{t.tips}</p>
+        <button type="button" className="text-button" onClick={s.clearPractice}>{hu?'Mást mondtam, újrapróbálom':'That’s not what I said · Try again'}</button><p className="muted">{t.note}</p><p className="muted">{t.tips}</p>
       </div>}
     </details>}
   </div>
