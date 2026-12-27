@@ -205,3 +205,37 @@ async def test_saved_example_returns_tomorrow_without_awarding_marks(client, mon
     assert (await c.put("notebook/" + p, json=req | {"text": ""})).is_success
     report = (await c.get("today/" + p)).json()
     assert not any(report[k] for k in ("skills", "results", "counts", "notes", "cards"))
+
+
+@pytest.mark.anyio
+async def test_six_units_and_twenty_four_lessons_through_current_item_api(client, monkeypatch):
+    """Run every first attempt through the same projection as the browser, then revisit."""
+    from learning.syllabus import LESSONS
+
+    c, _ = client
+    p = await profile(c)
+    start, answer = "lesson/" + p, "attempts/" + p
+    day = store.day()
+
+    async def complete(route, items):
+        current = await post_ok(c, start, {"route": route})
+        for i, item in enumerate(items):
+            assert current["domain"] == item.domain and current["step"] == i
+            assert not {"answers", "solution", "script", "hint"}.intersection(current)
+            current = await post_ok(c, answer, make(current, item.answers[-1]))
+            assert current["correct"]
+        assert current["done"] and current["first"] == len(items)
+
+    for lesson, unit in LESSONS.items():
+        await complete(lesson, unit["items"])
+    today = (await c.get("today/" + p)).json()
+    assert len(today["checks"]) == 6 and not any(r["eligible"] for r in today["checks"].values())
+    assert sum(r["unaided"] for r in today["counts"]) == 144
+    monkeypatch.setattr(store, "day", lambda: day + timedelta(days=1))
+    for lesson in LESSONS:
+        await complete("review-" + lesson, activities("review-" + lesson, {}))
+    report = (await c.get("today/" + p)).json()
+    assert all(r["eligible"] for r in report["checks"].values())
+    assert all(
+        s["days"] == 2 and s["due"] == str(day + timedelta(days=4)) for s in report["skills"]
+    )
