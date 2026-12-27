@@ -140,14 +140,10 @@ def write_panel(deck, out):
 
 
 def score(out):
-    with (out / "mapping.csv").open() as f:
-        models = dict(csv.reader(f))
-    with (out / "review.csv").open() as f:
-        rows = list(csv.DictReader(f))
-    if len(set(r["id"] for r in rows)) != len(models) or len(rows) != len(models):
-        raise ValueError("Missing or repeated ratings")
-    for model in set(models.values()):
-        group = [r for r in rows if models[r["id"]] == model]
+    from scripts.screen import groups
+
+    decisions = {}
+    for model, group in groups(out):
         if len(group) != 80:
             raise ValueError("Incomplete packet")
         for r in group:
@@ -159,16 +155,17 @@ def score(out):
         false = sum(int(r["false_correction_0_1"]) for r in group if r["valid"] == "+")
         clarity = statistics.median(int(r["clarity_1_5"]) for r in group)
         critical = any(r["critical_0_1"] == "1" for r in group)
+        decisions[model] = success >= 72 and false <= 1 and clarity >= 4 and not critical
         print(
             model,
             success,
             false,
             clarity,
             critical,
-            "passed"
-            if success >= 72 and false <= 1 and clarity >= 4 and not critical
-            else "pending",
+            "passed" if decisions[model] else "pending",
         )
+
+    return decisions
 
 
 if __name__ == "__main__":
