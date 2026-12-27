@@ -20,6 +20,7 @@ from api.profiles import routes as profile_routes
 from api.reference import routes as reference_routes
 from api.speech import routes as speech_routes
 from api.storage import ROOT, ready
+from api.topics import routes as topic_routes
 
 
 def port() -> int:
@@ -30,9 +31,12 @@ def port() -> int:
 
 
 def create_app(
-    db: Path, web: Path = ROOT / "web/dist", app_port: int = 8421,
+    db: Path,
+    web: Path = ROOT / "web/dist",
+    app_port: int = 8421,
     private: bool = True,
-    tutor: LocalTutor | None = None, speech: SpeechEngine | None = None,
+    tutor: LocalTutor | None = None,
+    speech: SpeechEngine | None = None,
 ) -> FastAPI:
     tutor = tutor or LocalTutor()
     speech = speech or SpeechEngine()
@@ -48,7 +52,7 @@ def create_app(
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     origin = f"http://127.0.0.1:{app_port}"
-    access=Access(db,origin)
+    access = Access(db, origin)
     app.include_router(access.routes())
     deck = json.loads((ROOT / "content/greetings.v1.json").read_text(encoding="utf-8"))
 
@@ -56,9 +60,9 @@ def create_app(
     async def local_only(request: Request, call_next):
         if request.headers.get("origin", origin) != origin:
             return PlainTextResponse("Unrecognised origin.", status_code=403)
-        if request.headers.get('host')!=f'127.0.0.1:{app_port}':
-            return PlainTextResponse("Unrecognised host",status_code=400)
-        denial=access.guard(request) if private else None
+        if request.headers.get("host") != f"127.0.0.1:{app_port}":
+            return PlainTextResponse("Unrecognised host", status_code=400)
+        denial = access.guard(request) if private else None
         response = denial if denial is not None else await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
@@ -97,5 +101,6 @@ def create_app(
     app.include_router(profile_routes(profiles, origin))
     app.include_router(course_routes(profiles, origin))
     app.include_router(reference_routes())
+    app.include_router(topic_routes())
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app

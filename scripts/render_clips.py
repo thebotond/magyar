@@ -18,6 +18,10 @@ def scripts():
     for row in rows("rules.psv"):
         yield from row[4:6]
     yield from reserved_audio()
+    for entry in json.loads(
+        (Path(__file__).resolve().parents[1] / "content/topics.json").read_text()
+    ):
+        yield entry["audio"]
     for entry in LESSONS.values():
         for item in entry["items"]:
             yield item.sound
