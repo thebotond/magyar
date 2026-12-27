@@ -58,10 +58,10 @@ if curl --noproxy '*' -fsS 'http://127.0.0.1:8421/health' | grep -q '"lessons":"
  done
  echo 'Web app forward, reconnect and unauthenticated rejection verified'
 else
- echo 'Start Magyarul to exercise successful forwarding'
+ echo 'Start Magyarul on loopback port 8421 to exercise successful forwarding' >&2
+ exit 1
 fi
 mv "$dir/learner.pub" "$dir/revoked"
 if "${client[@]}" -W 127.0.0.1:8421 127.0.0.1 </dev/null > "$dir/revoke" 2>&1;then exit 1;fi
 grep -q 'Permission denied' "$dir/revoke"
 echo 'New access after key removal denied'
-

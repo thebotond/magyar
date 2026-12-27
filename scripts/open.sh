@@ -2,6 +2,10 @@
 # Interactive owner launch, suitable for a desktop terminal. No secret on the command line.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ ! -t 0 ]] && [[ ! -t 1 ]]; then
+    echo 'Run make open from an interactive terminal on the home PC.' >&2
+    exit 1
+fi
 if ! .venv/bin/python -c 'from api.storage import database
 p=database().parent/"login.json"
 raise SystemExit(0 if p.is_file() and not p.is_symlink() else 1)'; then
