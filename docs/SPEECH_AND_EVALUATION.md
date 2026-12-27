@@ -58,3 +58,32 @@ On ten generated speech clips (two voices × five original phrases; 46 reference
 ## Profiles
 
 Guest conversations do not persist. Creating or choosing a profile explicitly opts into saving completed text exchanges and review feedback. Saved conversations can be resumed, exported or deleted; deleting a profile removes its conversations. The separate SQLite learner database has its own application ID, referential integrity and revision-checked writes. The foundation database is unchanged. The profile selector is a convenience on a trusted local machine, not an authentication system. Do not expose the application to a network or assume separation of local operating-system users. Keep both databases and all evaluation outputs outside Git.
+
+## Four-model comparison · 27 December 2026
+
+Each model answered the same 80 new synthetic prompts. The five domains are natural Hungarian, explanations, correction, role-play and culture, with 16 prompts each. Twenty prompts contain valid learner language. Twelve correction prompts have a specified repair. None of these prompts uses the private course forms. The prompt, adapter and retrieval inputs were frozen at `801d646` for the comparison. The approval list was empty. The held-out prompts and reference criteria were created for this project. Independent human validation is still pending.
+
+| Model | Cold s | Warm median s | Warm p95 s | GPU memory MiB, sampled after turns | Invalid replies / 80 | Exact repairs / 12 | Error labels on valid inputs / 20 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| Gemma 4 26B A4B QAT Q4 | 8.438 | 1.954 | 3.871 | 7,811 + 7,599 | 1 | 7 | 1 |
+| Qwen3.5 9B Q6_K | 9.480 | 3.288 | 6.579 | 79 + 7,301 | 0 | 5 | 0 |
+| Qwen3.8 27B UD-Q6_K | 22.259 | 10.512 | 23.320 | 11,623 + 10,207 | 1 | 4 | 0 |
+| Gemma 4 31B IT Q5_K_M | 24.742 | 11.076 | 18.131 | 12,753 + 11,911 | 2 | 8 | 0 |
+
+The memory columns show the maximum whole-card reading after a turn. Transient peaks can be higher. Warm timings exclude the first request and include the runtime's retry behaviour. They include invalid outputs. The automatic screen applies a structured correction to the quoted span and compares the resulting sentence with the reference after case, surrounding punctuation and NFC normalisation. It can reject legitimate paraphrases. It cannot detect an invention hidden in the free response. A valid sentence flagged in a correction field counts as a warning for human inspection. These results do not establish overall Hungarian accuracy. No model has passed the teaching threshold.
+
+A separate Chromium run on this PC used real CPU voices, Whisper Turbo, cached audio, synthetic lesson submissions and the default fast tutor simultaneously. In two runs of 30 warm trials, the 95th percentiles for complete short turns were 1.672 and 1.677 seconds, saves 110 and 7 ms, and audio start 112 and 11 ms. Cold chat loads were 13.435 and 8.496 seconds. For one identical café question, concise / adaptive / detailed output length in Hungarian words was 25 / 57 / 101 then 23 / 59 / 92. All measured short turns returned. Repeat on the Windows route. No human microphone sample was used.
+
+### Reproduce the evaluation
+
+Run `make qualification OUTPUT="$HOME/.local/state/magyarul/qualification-$(date +%s)"` with both GPUs free and the configured models present. Keep the new directory private. This is separate from the older development command `make evaluate`. To screen an existing packet, pass its directory to `.venv/bin/python -m scripts.screen`. The script checks the prompt fingerprints and case identities. Use fresh reserved cases for future model selection after tuning.
+
+For human evaluation, withhold `mapping.csv`. A fluent reviewer fills the pass, false-correction and critical-issue fields in `review.csv`. The English-speaking learner fills clarity. Keep all other columns and IDs unchanged. Mark ambiguous responses and disagreements in notes. Review them before finalising. Run `.venv/bin/python -m scripts.qualify DIRECTORY` on the completed copy with its original mapping and protocol. At least 72/80 cases must pass, with at most one false correction among 20 valid inputs, median clarity at least 4/5 and no critical invention or answer leak. Retain the original unrated packet.
+
+### Voice selection and fixed audio
+
+Use `make audition-setup` only to provision the separate pinned comparison environment. It fetches [Supertonic 3 at a fixed revision](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) including the accompanying BigScience Open RAIL-M licence. Review the model terms before use or distribution. Run `make audition` offline with both public Piper voices present. This produces 160 shuffled, level-adjusted files, 40 each from Anna, Imre, F1 and M1. The render times include different runtime startup overheads. Do not infer voice quality from latency.
+
+Keep `private-key.csv` with the owner. Make separate copies of the blank `review.csv` named `listener-a.csv`, `listener-b.csv` and `learner.csv`. Each fluent listener transcribes every numbered clip and rates naturalness from 1 to 5. Record stress problems or omitted words in notes. The learner rates listening ease. Add a human reference only with explicit consent. Run `.venv/bin/python -m scripts.listeners score DIRECTORY`. Each candidate needs 16/16 contrasts for both listeners and a median naturalness of 4/5 or better from each. Compare ratings and disagreements for each voice role separately. A failing candidate must be replaced and reviewed before release.
+
+The 772 fixed clips live in `~/.local/share/magyarul/course-audio-v1`. The manifest contains scripts, hashes, model identities and review status. The hash key includes voice, text and format version. Pitch-preserving slow replay happens in the browser. The renderer uses the standard speed. After checking one clip against the intended script and model, use `.venv/bin/python -m scripts.listeners approve-clip FILENAME.wav SHA256 REVIEWER` with that exact approved hash. Never bulk-approve clips. A regenerated file with changed bytes requires a new decision. Browser recordings never enter this catalogue.
