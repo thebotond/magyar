@@ -4,6 +4,7 @@
 <p align="center"><em>Nyelv, tájak, történetek.</em><br>Learn Hungarian through conversation, places and stories.</p>
 
 <p align="center">
+  <a href="https://github.com/thebotond/magyar/blob/live/OPEN.md"><strong>Open Magyarul · Belépés</strong></a> ·
   <a href="#start">Get started</a> ·
   <a href="docs/images/welcome-hu.png">Magyar nézet</a> ·
   <a href="docs/LEARNER.md">Learner guide</a> ·
@@ -12,23 +13,26 @@
   <a href="docs/DECISIONS.md">Design decisions</a>
 </p>
 
-![Isten hozott! The welcome page shows a pair of birds, a tulip and seven illustrated destinations.](docs/images/welcome.png)
+![Isten hozott! The welcome page shows a pair of birds, a tulip and eight illustrated destinations.](docs/images/welcome.png)
 
 ## Isten hozott!
 
-Pick any of the seven illustrations to begin. The tulip beside **Magyarul** takes you home. Use **EN** or **HU** to change the controls at any time. Your browser remembers that choice.
+Sign in with the household password. Pick any of the eight illustrations to begin. The tulip beside **Magyarul** takes you home. Use **EN** or **HU** to change the controls at any time. Your browser remembers that choice.
 
 | English | Magyar | What you can do |
 | --- | --- | --- |
 | Chat | Beszélgetés | Talk or type with a local AI tutor, listen to Hungarian voices, practise pronunciation, role-play, write and resume saved conversations. |
 | Lessons | Leckék | Choose 24 lessons across six units, a placement preview, listening and writing activities, review, unit checks or the reference shelf. |
-| Explore Hungary | Barangolás | Visit the Buda Castle Quarter, Hollókő, Hortobágy and Pannonhalma through short notes. |
-| History | Történelem | Explore four moments from the foundation of the kingdom to the opening of the border in 1989. |
-| Culture | Kultúra | Meet the masked figures of Mohács, join a táncház or discover Matyó embroidery. |
-| Arts | Művészetek | Browse music, painting and films by genre, mood, period, pace and difficulty. |
-| Cuisine | Konyha | Choose one of six dishes, scale the ingredients and download a shopping list. |
+| Grammar | Nyelvtan | Search 40 chapters and compare 42 verb tables. Explore cases, agreement, word order, focus and clauses. |
+| Explore Hungary | Barangolás | Discover 12 cities, historic sites and landscapes, from Szeged to Aggtelek. |
+| History | Történelem | Browse 24 accounts from the Honfoglalás to the 2026 election. |
+| Culture | Kultúra | Read about traditions, folklore, craft and community life in 14 articles. |
+| Arts | Művészetek | Browse 20 articles about music, film, painting and drawing. |
+| Cuisine | Konyha | Choose from 13 starters, mains and desserts. Change servings and download a shopping list. |
 
-The 35 paired entries have separate English and Hungarian readings. Switch editions inside the article and listen to the Hungarian text. The controls, reading language and tutor support are independent. The artwork, articles, fonts and fixed audio are local. External sources open only on a click.
+The [83 articles](docs/LIBRARY.md) have English and Hungarian editions. Listen to the full Hungarian text, search without accents and save private notes. The controls, reading edition and tutor support language can be chosen independently.
+
+**Away from home** · Bookmark [the GitHub launch page](https://github.com/thebotond/magyar/blob/live/OPEN.md). Use the current HTTPS link there. The home PC runs the site and must stay online. Cloudflare handles traffic, including login, chat and audio. After a restart, run `make web-start` on the home PC. See [web access](docs/OPERATIONS.md#open-from-another-device).
 
 **Private pilot.** An adult beginner can use every unit without a language model. The tutor gives draft advice. The course alone marks controlled answers. The 44 letters, twelve grammar notes, listening contrasts, lessons, readings, recipes and two synthetic voices await human review. No qualification or certificate is awarded. See the [current evidence](docs/STATUS.md) and [learner guide](docs/LEARNER.md).
 
@@ -64,9 +68,9 @@ Setup installs the hash-locked Python wheels in `.venv`, uses `npm ci` with the 
 
 ## Local conversation tutor
 
-The normal user service enables the tutor. For a foreground process use `make tutor-run` and Ctrl+C to stop it. Open [Chat](http://127.0.0.1:8421/#/chat). Choose Conversation, Role-play, Writing desk or Scripted practice. Adjust the level (A1–B1), explanation language, correction timing and response length (Concise, Adaptive or Detailed). Use **Review my last message** or review a specific turn with delayed feedback. **Revise and retry** fills the composer with a proposed revision. The accent keys insert all nine accented Hungarian letters in both cases. Stop cancels a request and keeps your draft. Download transcript saves an explicit plain-text copy of the dialogue and immediate feedback on your device. Changing between AI modes clears the old exchange; start a new conversation to change the role-play situation.
+The normal user service enables the tutor. For a foreground process use `make tutor-run` and Ctrl+C to stop it. Open [Chat](http://127.0.0.1:8421/#/chat). Choose Conversation, Role-play or Writing desk. Choose **Explain in more detail** under the latest reply to request examples. Adjust the level (A1–B1), explanation language, correction timing and response length (Concise, Adaptive or Detailed). Use **Review my last message** or review a specific turn with delayed feedback. **Revise and retry** fills the composer with a proposed revision. The accent keys insert all nine accented Hungarian letters in both cases. Stop cancels a request and keeps your draft. Download transcript saves an explicit plain-text copy of the dialogue and immediate feedback on your device. Changing between AI modes clears the old exchange; start a new conversation to change the role-play situation.
 
-The automatic preference selects the local Gemma 4 26B A4B QAT Q4 model when present; otherwise it uses the existing Gemma 4 31B IT Q5_K_M. Select Fast or Larger directly in Chat, or set `MAGYARUL_TUTOR_PROFILE` for the automatic preference. The fast model has a much lower measured warm latency, but neither model is qualified for autonomous language assessment. See the [evaluation](docs/SPEECH_AND_EVALUATION.md). Configure paths through the model manifest and `MAGYARUL_LLAMA_SERVER` in `.env.example`. The prepared PC needs the existing CUDA llama.cpp server with JSON-schema support. Downloads are explicit; inference never calls a remote model.
+The automatic preference selects the local Gemma 4 26B A4B QAT Q4 model when present; otherwise it uses the existing Gemma 4 31B IT Q5_K_M. When only one GPU is available, Automatic can use the installed Qwen3.5 9B on the spare card. An explicit profile always takes precedence. Select Fast or Larger directly in Chat, or set `MAGYARUL_TUTOR_PROFILE` for the automatic preference. The fast model has a much lower measured warm latency, but neither model is qualified for autonomous language assessment. See the [evaluation](docs/SPEECH_AND_EVALUATION.md). Configure paths through the model manifest and `MAGYARUL_LLAMA_SERVER` in `.env.example`. The prepared PC needs the existing CUDA llama.cpp server with JSON-schema support. Downloads are explicit; inference never calls a remote model.
 
 The app starts its own authenticated llama.cpp process on 127.0.0.1:8422 only after a message is submitted. The fast 26B model requires two idle NVIDIA GPUs with at least 11,500 MiB free apiece, the larger dense profiles require two with at least 14,500 MiB free apiece, and the 9B profile requires one with at least 11,500 MiB free. The tutor declines requests when the hardware or port is busy, and releases its process on cancellation, app shutdown, failure or three minutes of inactivity. The GPU check is advisory and does not reserve GPUs against external applications.
 
@@ -105,11 +109,11 @@ Open **Learner profile & history**, create a named profile and start a conversat
 
 ## Files and boundaries
 
-- `api/` serves the built `web/` interface, `/health`, `/api/v1/greetings` and the optional `/api/v1/chat`, `/api/v1/speech` and `/api/v1/profiles` endpoints. The course API uses one server-marked item at a time. Test keys remain outside the tutor and learner payloads.
-- `web/src/navigation.ts` defines the seven sections. Fragment links stay on the same local origin. `content/topics.json` contains the paired article briefs, links, source and rights records. `content/reviews.json` binds approvals to exact content hashes.
+- `api/` serves the built `web/` interface, `/health`, `/api/v1/grammar` and the optional `/api/v1/chat`, `/api/v1/speech` and `/api/v1/profiles` endpoints. The course API uses one server-marked item at a time. Test keys remain outside the tutor and learner payloads.
+- `web/src/navigation.ts` defines the eight sections. Fragment links stay on the same local origin. `content/topics.json` contains the paired article briefs, links, source and rights records. `content/reviews.json` binds approvals to exact content hashes.
 - `adapters/inventory.py` reads `models.example.toml` by default. For custom paths, copy the template to `~/.config/magyarul/models.toml`. Optional pins are checked when present. To calculate candidate digests, run `.venv/bin/python -m adapters.inventory --hash` while the PC is idle. Compare them against trusted source records before enabling anything.
 - The default database is `~/.local/share/magyarul/magyarul.sqlite3`, or under `$XDG_DATA_HOME/magyarul` if set. The original file has a schema marker only; the adjacent `magyarul-learners.sqlite3` stores profiles, conversations, practice attempts, results, review schedules and notes. Keep private storage, logs, keys and all model binaries outside Git. The web build bundles the fonts and illustrations locally.
-- Use only the home PC's loopback interface. A second device requires a verified private connection and household sign-in. Reserve port 8422 for Magyarul’s independently managed local tutor. Leave Research OS and its models in place.
+- Use only the home PC's loopback interface. A second device can use the password-protected outbound HTTPS connection described above. Reserve port 8422 for Magyarul’s independently managed local tutor. Leave Research OS and its models in place.
 
 ## Rollback
 

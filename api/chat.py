@@ -56,7 +56,6 @@ def routes(tutor: LocalTutor, origin: str) -> APIRouter:
             return JSONResponse({"error": "invalid_request"}, status_code=422)
         if req.request_id and req.request_id in active:
             return JSONResponse({"error": "duplicate_request"}, status_code=409)
-        model = tutor.profile_for(req) if hasattr(tutor, "profile_for") else tutor.profile
         task = asyncio.create_task(tutor.reply(req))
         if req.request_id:
             active[req.request_id] = task
@@ -69,7 +68,7 @@ def routes(tutor: LocalTutor, origin: str) -> APIRouter:
                 if task.cancelled():
                     return JSONResponse({"error": "cancelled"}, status_code=499)
                 result = task.result()
-                return {"model": model, "reply": result}
+                return {"model": tutor.profile, "reply": result}
         except TimeoutError:
             return JSONResponse({"error": "timeout"}, status_code=504)
         except TutorError as err:

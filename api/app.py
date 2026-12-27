@@ -1,6 +1,5 @@
 """Serve the loopback interface, unscored practice and optional local tutor."""
 
-import json
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -21,6 +20,8 @@ from api.reference import routes as reference_routes
 from api.speech import routes as speech_routes
 from api.storage import ROOT, ready
 from api.topics import routes as topic_routes
+from learning.catalog import rows
+from learning.library import approved
 
 
 def port() -> int:
@@ -54,7 +55,6 @@ def create_app(
     origin = f"http://127.0.0.1:{app_port}"
     access = Access(db, origin)
     app.include_router(access.routes())
-    deck = json.loads((ROOT / "content/greetings.v1.json").read_text(encoding="utf-8"))
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
@@ -68,6 +68,14 @@ def create_app(
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
             "base-uri 'none'; form-action 'none'; media-src 'self' blob:"
         )
+        nonce = getattr(request.state, "unlock_nonce", None)
+        if nonce:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "
+                f"connect-src 'self'; img-src data:; script-src 'nonce-{nonce}'; "
+                f"style-src 'nonce-{nonce}'"
+            )
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         response.headers["Permissions-Policy"] = "microphone=(self), camera=(), geolocation=()"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -91,10 +99,16 @@ def create_app(
             status_code=200 if ok else 503,
         )
 
-    @app.get("/api/v1/greetings")
-    def greetings():
-        # Public, unscored examples only. No assessment keys in this file.
-        return deck
+    @app.get("/api/v1/grammar")
+    def grammar():
+        chapters = rows("grammar.psv")
+        forms = rows("paradigms.psv")
+        reviewed = [
+            c[0]
+            for c in chapters
+            if approved("grammar-" + c[0], [c, [f for f in forms if f[0] == c[0]]])
+        ]
+        return {"chapters": chapters, "forms": forms, "reviewed": reviewed}
 
     app.include_router(routes(tutor, origin))
     app.include_router(speech_routes(speech, origin))

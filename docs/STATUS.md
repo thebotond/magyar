@@ -15,14 +15,16 @@ Open [the app](http://127.0.0.1:8421/) on the prepared host after `cd ~/magyarul
 | 05-qualification | 320 model responses attempted, shuffled review sheets, strict scoring, approved-only lookup and writing comparison | Fluent review and learner clarity. Fast Gemma matched 7 of 12 specified repairs. Advice is experimental. |
 | 06-course | Six units, 24 lessons, 144 practice and 144 reserved questions, 36 replacements, six later transfers, 44 letters, twelve rule pairs and 35 paired topics including six recipes | Independent editorial, factual, rights, recipe and audio reviews. No entry is approved for retrieval yet. |
 | 07-recovery | Fresh installation twice, service start and stop, encrypted backup, new-directory restore, protected rollback and synthetic mixed browser exercise | Unassisted learner and partner pilot on the real route, private latency, accessibility and final approval |
+| 08-library-web | Password-first loading, temporary HTTPS with a GitHub launcher, 40 grammar chapters, 42 form tables, 83 bilingual readings, 13 recipes, 812 audio clips and adaptive tutor depth | Human editorial, linguistic, recipe, voice, physical device and accessibility review |
+
 
 The old marker and learner database were checked before and after the trial restore. The previous checkout `f4d9768` and its matching snapshot booted in isolation. A synthetic non-empty round trip preserved all sampled profile, conversation, notebook, progress and scheduling records. A damaged copy failed safely. Login settings remain outside snapshots.
 
-Local evidence includes `make check`, `make content`, `make e2e`, `make rehearse`, `make verify-models`, `make verify-audio`, `make pilot`, `make recovery-rehearsal` and `./scripts/check_tunnel.sh`. The expanded tests cover 40 Python cases, 11 UI cases and 38 Chromium and Firefox cases. The seven choices and original artwork are preserved. The host-only PowerShell 7.4 parser accepted the Windows launcher. GitHub Actions was rechecked as disabled. The local release gate must remain closed until the review records exist. No release tag.
+The current local suite includes 45 Python tests, six UI unit tests and 34 browser cases across Chromium and Firefox. An additional isolated public HTTPS smoke test exercises the sign-in barrier, audio range requests, grammar, both reading languages, a second browser context and logout. See [library sources](LIBRARY.md) and the [web runbook](OPERATIONS.md#open-from-another-device). The private repository keeps Actions disabled.
 
-The automated source probe reached 31 links and returned HTTP 403 on the four UNESCO World Heritage links. All entries work offline. Check those sources manually before editorial acceptance. The source records identify the draft authorship method. Separate language drafts do not establish independent human approval.
+The local browser pilot ran 31 short prompts with no failures. The second run measured a 13.6 s cold start and a 1.67 s warm 95th percentile across 30 requests. The same café prompt yielded 22, 149 and 158 Hungarian words with Concise, Adaptive and Detailed respectively. Actual lengths vary by question. No network latency is included. The prompt and length policy changed, so earlier qualification sheets are historical evidence only.
 
-**Next task.** Run the bakery lesson on the host with the learner, check both spoken versions and return the following day for the saved expression. Use the blinded review sheets before treating tutor or speech as qualified.
+All new material remains in private pilot review. The release gate requires the human records and fresh qualification evidence. No tag has been issued. The prior forwarding-only Windows SSH setup remains a tested template.
 
 ---
 

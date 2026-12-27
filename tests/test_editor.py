@@ -17,7 +17,7 @@ def test_editor_requires_complete_pair_and_invalidates_previous_approval(tmp_pat
     for mod in (editor, library):
         monkeypatch.setattr(mod, "CONTENT", tmp_path)
     (tmp_path / "reviews.json").write_text("{}")
-    item["hu"]["activity"] = ""
+    item["hu"]["article"] = ""
     with pytest.raises(ValueError):
         editor.publish("buso", item, reviewers)
     item = deepcopy(original["buso"])

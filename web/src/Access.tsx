@@ -35,6 +35,45 @@ export function Access({
   useEffect(() => {
     let active = true
     const expired = () => show(true)
+    const endSession = () => {
+      if (!active) return
+      csrf = ''
+      sessionStorage.removeItem('magyarul.course')
+      document.body.hidden = true
+      location.reload()
+    }
+    const channel =
+      'BroadcastChannel' in window
+        ? new BroadcastChannel('magyarul-lock')
+        : null
+    if (channel) channel.onmessage = endSession
+    let timer = 0
+    const check = async () => {
+      try {
+        const v = await local<{ csrf: string | null; remaining: number }>(
+          '/session',
+        )
+        if (!active) return
+        if (!v.csrf) return endSession()
+        csrf = v.csrf
+        clearTimeout(timer)
+        timer = window.setTimeout(
+          check,
+          Math.min(60000, (v.remaining + 1) * 1000),
+        )
+      } catch {
+        if (active) show(true)
+      }
+    }
+    const foreground = () => {
+      if (document.visibilityState === 'visible') void check()
+    }
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) endSession()
+    }
+    window.addEventListener('pageshow', restore)
+    document.addEventListener('visibilitychange', foreground)
+    timer = window.setTimeout(check, 60000)
     window.addEventListener('renew-login', expired)
     local<{ configured: boolean; csrf: string | null }>('/session')
       .then((v) => {
@@ -50,6 +89,10 @@ export function Access({
       })
     return () => {
       active = false
+      clearTimeout(timer)
+      channel?.close()
+      document.removeEventListener('visibilitychange', foreground)
+      window.removeEventListener('pageshow', restore)
       window.removeEventListener('renew-login', expired)
     }
   }, [])
@@ -82,6 +125,12 @@ export function Access({
     }
     csrf = ''
     sessionStorage.removeItem('magyarul.course')
+    document.body.hidden = true
+    if ('BroadcastChannel' in window) {
+      const notify = new BroadcastChannel('magyarul-lock')
+      notify.postMessage('lock')
+      notify.close()
+    }
     location.replace('#/')
     location.reload()
   }

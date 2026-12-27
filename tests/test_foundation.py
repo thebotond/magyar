@@ -2,7 +2,6 @@
 
 import hashlib
 import sqlite3
-import unicodedata
 from contextlib import closing
 
 import httpx
@@ -25,7 +24,7 @@ async def demo(tmp_path):
     web = tmp_path / "dist"
     web.mkdir()
     (web / "index.html").write_text("<title>Árvíztűrő tükörfúrógép</title>", encoding="utf-8")
-    transport = httpx.ASGITransport(app=create_app(db, web,private=False))
+    transport = httpx.ASGITransport(app=create_app(db, web, private=False))
     async with httpx.AsyncClient(
         transport=transport, base_url="http://127.0.0.1:8421", trust_env=False
     ) as client:
@@ -48,13 +47,16 @@ async def test_offline_page_and_health(demo):
 
 
 @pytest.mark.anyio
-async def test_only_public_demo_fields(demo):
-    deck = (await demo[0].get("/api/v1/greetings")).json()
-    assert deck["revision"] == 1 and deck["status"] == "draft"
-    assert len({card["hu"] for card in deck["cards"]}) == len(deck["cards"]) == 5
-    for card in deck["cards"]:
-        assert set(card) == {"hu", "en", "note"}
-        assert all(text and unicodedata.is_normalized("NFC", text) for text in card.values())
+async def test_grammar_and_collections_have_no_practice_material(demo):
+    c, _ = demo
+    assert (await c.get("/api/v1/greetings")).status_code == 404
+    book = (await c.get("/api/v1/grammar")).json()
+    assert len(book["chapters"]) == 40 and len(book["forms"]) == 42
+    topics = (await c.get("/api/v1/topics")).json()
+    assert len(topics) == 83
+    for entry in topics:
+        assert {"lesson", "word", "source", "brief"}.isdisjoint(entry)
+        assert all("activity" not in entry[lang] for lang in ("en", "hu"))
 
 
 @pytest.mark.anyio
@@ -75,7 +77,7 @@ async def test_health_does_not_replace_missing_database(demo):
     assert response.status_code == 503
     assert response.json()["storage"] == "unavailable"
     assert not db.exists()
-    assert (await client.get("/api/v1/greetings")).is_success
+    assert (await client.get("/api/v1/grammar")).is_success
 
 
 def test_repeat_setup_preserves_existing_rows(tmp_path):

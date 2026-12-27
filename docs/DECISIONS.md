@@ -42,3 +42,10 @@
 - Render fixed audio from paired local voice assets. Use the second set of synthetic voices for a blind comparison only. No personal reference voice is in use. Record only on explicit action. Label word comparisons as transcription feedback.
 - Automatic measurements favour the fast Gemma for latency. Retain the larger model as a selectable experiment. Human ratings and approved grounding are still outstanding. An invalid citation or structured response cannot award marks.
 - Keep draft pairs visible in this private pilot. Only a complete reviewed hash can enter retrieval. Editorial review, listener tests, Windows acceptance and the unassisted next-day pilot remain human gates. A working development build can be tested before release. Keep the repository private, run every test locally and withhold version tags until the gate passes.
+
+## 27 December 2026 · Stage 08
+
+- The owner chose a fixed GitHub launch page pointing to a temporary Cloudflare HTTPS address. GitHub Pages serves static content only. The home PC handles the password before serving any application files, and the tutor stays on loopback. Keep the repo private and preserve the previous SSH preparation-only decision.
+- The named sections now include a searchable grammar guide and 83 self-contained articles with local narration. Sources and rights remain in the editorial records. No vocabulary prompts or teaching tasks appear in these collections. The old flashcard and scripted conversation interfaces were retired. Keep existing notebook entries and old database rows intact.
+- Use the next audio directory for the changed catalogue so that the preceding checkout retains its recordings for rollback. Independent human review of the two editions, the recipes and the generated voices remains outstanding.
+- Treat explanation requests as substantial by default. Limit recovery to one rewrite, preserve the first valid result if the second fails validation and keep concise greetings short. Automatic mode can use a configured single-card model on an otherwise idle spare GPU. Explicit selections continue to require their specified model.

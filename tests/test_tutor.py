@@ -1,4 +1,5 @@
 """Local, synthetic fixtures: no inference, no learner data, no IP sockets."""
+
 import asyncio
 import json
 
@@ -15,8 +16,10 @@ EXAMPLE = {
     "reply_hu": "Természetesen! Mást is kér?",
     "help_text": "The baker asks whether you want anything else.",
     "correction": {
-        "original": "pogácsákat", "revised": "pogácsát",
-        "explanation": "Use a singular noun after a number.", "kind": "error",
+        "original": "pogácsákat",
+        "revised": "pogácsát",
+        "explanation": "Use a singular noun after a number.",
+        "kind": "error",
     },
     "suggestions": ["Nem, köszönöm."],
 }
@@ -76,14 +79,15 @@ async def test_origin_and_bounds(demo):
         )
         assert r.status_code == 403
     for invalid in [
-        {"message": "x"*1201}, {"message": "secret", "model_url": "https://example.org"},
+        {"message": "x" * 1201},
+        {"message": "secret", "model_url": "https://example.org"},
         {"message": "secret", "history": [{"role": "system", "text": "x"}]},
         {"message": "secret", "history": [{"role": "assistant", "text": "x"}]},
         {"message": "secret", "mode": "unrecognised"},
     ]:
         r = await client.post("/api/v1/chat", json=invalid, headers={"Origin": ORIGIN})
         assert r.status_code == 422 and "secret" not in r.text
-    r = await client.post("/api/v1/chat", json={"message": "x"*40001}, headers={"Origin": ORIGIN})
+    r = await client.post("/api/v1/chat", json={"message": "x" * 40001}, headers={"Origin": ORIGIN})
     assert r.status_code == 413
 
 
@@ -113,10 +117,11 @@ async def test_busy_fallback(demo, monkeypatch):
 
     async def busy(_req):
         raise TutorError("gpu_busy")
+
     monkeypatch.setattr(fake, "reply", busy)
     r = await client.post("/api/v1/chat", json=REQ, headers={"Origin": ORIGIN})
     assert r.status_code == 409 and r.json() == {"error": "gpu_busy"}
-    assert (await client.get("/api/v1/greetings")).is_success
+    assert (await client.get("/api/v1/grammar")).is_success
 
 
 @pytest.mark.anyio
@@ -131,23 +136,36 @@ async def test_request_scoped_cancel(demo, monkeypatch):
             await asyncio.sleep(60)
         finally:
             stopped.set()
+
     monkeypatch.setattr(fake, "reply", slow)
     ident = "a" * 32
-    task = asyncio.create_task(client.post(
-        "/api/v1/chat", json={**REQ, "request_id": ident}, headers={"Origin": ORIGIN}
-    ))
+    task = asyncio.create_task(
+        client.post("/api/v1/chat", json={**REQ, "request_id": ident}, headers={"Origin": ORIGIN})
+    )
     await started.wait()
-    response = await client.post("/api/v1/chat/cancel", headers={
-        "Origin": ORIGIN, "X-Magyarul-Request": "b" * 32,
-    })
+    response = await client.post(
+        "/api/v1/chat/cancel",
+        headers={
+            "Origin": ORIGIN,
+            "X-Magyarul-Request": "b" * 32,
+        },
+    )
     assert response.is_success and not stopped.is_set()
-    response = await client.post("/api/v1/chat/cancel", headers={
-        "Origin": "https://example.org", "X-Magyarul-Request": ident,
-    })
+    response = await client.post(
+        "/api/v1/chat/cancel",
+        headers={
+            "Origin": "https://example.org",
+            "X-Magyarul-Request": ident,
+        },
+    )
     assert response.status_code == 403 and not stopped.is_set()
-    response = await client.post("/api/v1/chat/cancel", headers={
-        "Origin": ORIGIN, "X-Magyarul-Request": ident,
-    })
+    response = await client.post(
+        "/api/v1/chat/cancel",
+        headers={
+            "Origin": ORIGIN,
+            "X-Magyarul-Request": ident,
+        },
+    )
     assert response.is_success and stopped.is_set()
     assert (await task).status_code == 499
 
@@ -157,6 +175,7 @@ def test_gpu_guard(monkeypatch):
         if "--query-gpu=uuid,memory.free" in cmd:
             return "GPU-a, 15500\nGPU-b, 14500\n"
         return "GPU-a\n"
+
     monkeypatch.setattr("adapters.tutor.subprocess.check_output", query)
     assert choose_devices(1, 13000) == ["GPU-b"]
     with pytest.raises(TutorError, match="gpu_busy"):
@@ -192,9 +211,11 @@ async def test_model_retries_malformed_once(monkeypatch):
         assert url == "/v1/chat/completions" and headers["Authorization"] == "Bearer fixture"
         assert json["response_format"]["type"] == "json_schema"
         return httpx.Response(
-            200, json={"choices": [{"message": {"content": next(responses)}}]},
+            200,
+            json={"choices": [{"message": {"content": next(responses)}}]},
             request=httpx.Request("POST", "http://127.0.0.1:8422/v1/chat/completions"),
         )
+
     monkeypatch.setattr(model, "_start", mock_start)
     monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
     try:
@@ -217,6 +238,7 @@ async def test_cancel_and_release(monkeypatch):
 
     async def stop():
         stopped.append(True)
+
     monkeypatch.setattr(model, "_start", start)
     monkeypatch.setattr(model, "_stop", stop)
     task = asyncio.create_task(model.reply(TutorRequest(**REQ)))
@@ -236,19 +258,110 @@ async def test_idle_release(monkeypatch):
 
     async def stop():
         stopped.append(True)
+
     monkeypatch.setattr(model, "_stop", stop)
     await model._expire()
     assert stopped and not model.gate.locked()
 
 
 def test_vowel_length_reference_and_response_preferences():
-    for message in ("Explain the difference between long and short vowels.",
-                    "Mi a rövid és hosszú magánhangzók közötti különbség?",
-                    "Explain Hungarian vowel length."):
+    for message in (
+        "Explain the difference between long and short vowels.",
+        "Mi a rövid és hosszú magánhangzók közötti különbség?",
+        "Explain Hungarian vowel length.",
+    ):
         concise = messages(TutorRequest(message=message, response_length="concise"))[0]["content"]
         detailed = messages(TutorRequest(message=message, response_length="detailed"))[0]["content"]
         assert "tör (breaks) / tőr (dagger)" in concise
         assert "15–45 Hungarian words" in concise
-        assert "80–180 Hungarian words" in detailed
+        assert "130–240 Hungarian words" in detailed
         assert "identical spellings are not minimal pairs" in detailed
     assert "verified minimal pairs" not in messages(TutorRequest(message="Szia!"))[0]["content"]
+
+
+def test_depth_changes_with_intent_and_mode():
+    from api.tutor import needs_expansion, response_plan
+
+    short = TutorReply(reply_hu="Igen, ez így van.")
+    for q in (
+        "Explain the difference between -ba and -ban.",
+        "Miért kerül ide az igekötő?",
+        "Kifejtenéd bővebben?",
+        "Give two examples of definite conjugation.",
+    ):
+        request = TutorRequest(message=q)
+        assert response_plan(request) == "detailed"
+        assert needs_expansion(request, short)
+    for req in [
+        TutorRequest(message="Szia!", response_length="detailed"),
+        TutorRequest(message="Why? Briefly."),
+        TutorRequest(message="Hol vagy?", mode="guided"),
+        TutorRequest(message="Kávét kérek.", operation="review"),
+    ]:
+        assert not needs_expansion(req, short)
+    assert response_plan(TutorRequest(message="Explain in one sentence.")) == "concise"
+
+
+@pytest.mark.anyio
+async def test_brief_answer_can_expand_with_bounded_fallback(monkeypatch):
+    monkeypatch.setenv("MAGYARUL_TUTOR", "1")
+    tutor = LocalTutor()
+    first = {"reply_hu": "Rövid válasz."}
+    longer = {"reply_hu": "A két eset mást jelent. A boltba megyek. A boltban vagyok."}
+    queue = iter([json.dumps(first), json.dumps(longer), json.dumps(first), "invalid"])
+    prompts = []
+
+    async def mock_start(_client):
+        tutor.secret = "fixture"
+
+    async def fake_post(_self, url, *, json, headers):
+        prompts.append(json["messages"][0]["content"])
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": next(queue)}}]},
+            request=httpx.Request("POST", "http://127.0.0.1:8422" + url),
+        )
+
+    monkeypatch.setattr(tutor, "_start", mock_start)
+    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    try:
+        req = TutorRequest(message="Explain -ba and -ban.")
+        assert (await tutor.reply(req)).reply_hu == longer["reply_hu"]
+        assert "too short" in prompts[1] and "too short" not in prompts[0]
+        assert (await tutor.reply(req)).reply_hu == first["reply_hu"]
+        assert len(prompts) == 4
+    finally:
+        await tutor.close()
+
+
+@pytest.mark.anyio
+async def test_automatic_spare_gpu_only(monkeypatch):
+    monkeypatch.delenv("MAGYARUL_TUTOR_PROFILE", raising=False)
+    monkeypatch.setenv("MAGYARUL_TUTOR", "1")
+    tutor = LocalTutor()
+    calls = []
+
+    async def start(_client):
+        calls.append(tutor.profile)
+        if tutor.profile != "qwen3.5-9b-q6_k":
+            raise TutorError("gpu_busy")
+        tutor.secret = "fixture"
+
+    async def answer(_self, url, *, json, headers):
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"reply_hu":"Szia!"}'}}]},
+            request=httpx.Request("POST", "http://127.0.0.1:8422" + url),
+        )
+
+    monkeypatch.setattr(tutor, "_start", start)
+    monkeypatch.setattr(tutor, "_model", lambda: None)
+    monkeypatch.setattr(httpx.AsyncClient, "post", answer)
+    try:
+        assert (await tutor.reply(TutorRequest(message="Szia!"))).reply_hu == "Szia!"
+        assert calls == [tutor.default_profile, "qwen3.5-9b-q6_k"]
+        with pytest.raises(TutorError):
+            await tutor.reply(TutorRequest(message="Szia!", model_choice="large"))
+        assert len(calls) == 3
+    finally:
+        await tutor.close()

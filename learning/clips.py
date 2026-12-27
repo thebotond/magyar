@@ -9,7 +9,7 @@ from learning.catalog import clip
 
 def audio_root():
     return Path(
-        os.getenv("MAGYARUL_AUDIO_DIR", "~/.local/share/magyarul/course-audio-v1")
+        os.getenv("MAGYARUL_AUDIO_DIR", "~/.local/share/magyarul/course-audio-v2")
     ).expanduser()
 
 

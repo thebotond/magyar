@@ -51,7 +51,6 @@ type Today = {
   skills: { lesson: string; domain: string; due: string; days: number }[]
   counts: { domain: string; total: number; unaided: number; helped: number }[]
   notes: Record<string, string>
-  cards: Record<string, string>
 }
 const domain = (key: string, hu: boolean) =>
   ({
@@ -202,22 +201,7 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
       today?.skills.filter((s) => s.due <= today.date).map((s) => s.lesson),
     ),
   ]
-  const dueCards = Object.entries(today?.cards || {}).filter(
-    ([, d]) => d <= (today?.date || ''),
-  )
-  const dueCount = due.length + dueCards.length
-  async function recall(tag: string, due: string, recalled: boolean) {
-    try {
-      setBusy(true)
-      await local('/recall/' + pid, { tag, due, recalled })
-      const data = await local<Today>('/today/' + pid)
-      if (pid === learnerId()) setToday(data)
-    } catch {
-      setFailure(true)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const dueCount = due.length
   const label = (id: string) =>
     info.lessons[id.replace(/^review-/, '')]?.title[l] ||
     (id === 'placement'
@@ -264,28 +248,6 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
               <p>{hu ? 'Ma nincs esedékes feladat.' : 'Nothing due today.'}</p>
             )}
           </div>
-          {dueCards.map(([tag, when]) => (
-            <details className="panel recall" key={tag}>
-              <summary>
-                {hu
-                  ? 'Idézd fel a mentett kifejezést!'
-                  : 'Recall your saved expression'}{' '}
-                · {today.notes[tag].slice(0, 2)}…
-              </summary>
-              <blockquote lang="hu">{today.notes[tag]}</blockquote>
-              <div className="links">
-                <button
-                  disabled={busy}
-                  onClick={() => recall(tag, when, false)}
-                >
-                  {hu ? 'Holnap újra' : 'Again tomorrow'}
-                </button>
-                <button disabled={busy} onClick={() => recall(tag, when, true)}>
-                  {hu ? 'Emlékeztem rá' : 'I remembered'}
-                </button>
-              </div>
-            </details>
-          ))}
           <div className="counts">
             {today.counts.map((c) => (
               <section key={c.domain} className="panel">
@@ -321,7 +283,6 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
             .map(([k, v]) => (
               <div key={k} className="skill">
                 <span>{v}</span>
-                {today.cards[k] && <time>{today.cards[k]}</time>}
                 <button
                   className="text-button"
                   onClick={async () => {
@@ -494,14 +455,6 @@ export function Course({ lang, item }: { lang: Language; item?: string }) {
               )
             })}
           </div>
-          <a href="#/lessons/greetings" className="lesson-link">
-            <img src="/folk.svg" alt="" width="100" height="80" />
-            <div>
-              <h2>{hu ? 'Hétköznapi köszönések' : 'Everyday greetings'}</h2>
-              <p>{hu ? '5 szókártya' : '5 flashcards'}</p>
-            </div>
-            <span>→</span>
-          </a>
         </>
       )}
     </section>

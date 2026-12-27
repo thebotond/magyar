@@ -86,3 +86,5 @@
 .word-different,.word-missing,.word-extra { background:#f9e5db; color:#8e3b28 }
 @media(max-width:47rem){.learner-panel summary .muted{float:none;display:block}.learner-create .action{width:100%}}
 .compare-writing{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin-top:.8rem;overflow-wrap:anywhere}.compare-writing>div{padding:.8rem;border:1px solid var(--line);border-radius:.7rem}
+.expand-answer{justify-self:start}
+.tutor-log,.exchange{grid-template-columns:minmax(0,1fr)}

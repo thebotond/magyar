@@ -31,17 +31,19 @@ def require(ok, message):
 def validate_topic(t):
     key = t["id"]
     require(re.fullmatch("[a-z0-9-]+", key), "Invalid topic identifier")
-    require(t["revision"] >= 1 and t["lesson"] in LESSONS, key)
-    require(all(t[k].strip() for k in ("brief", "rights", "name", "audio")), key)
-    require(all(len(t[k]) == 2 and all(t[k]) for k in ("word", "source", "label")), key)
+    require(t["revision"] >= 1 and bool(t["group"]), key)
+    require(all(t[k].strip() for k in ("brief", "rights", "name")), key)
+    require(all(len(t[k]) == 2 and all(t[k]) for k in ("title", "source", "label")), key)
     link = urlparse(t["source"][1])
     require(link.scheme == "https" and link.hostname and not link.username, key)
-    date.fromisoformat(t["link_checked"])
-    for field in ("article", "activity", "writer", "level"):
+    require(not {"word", "lesson", "audio"} & set(t), key)
+    for field in ("article", "writer"):
         en, hu = (t[lang][field].strip() for lang in ("en", "hu"))
         require(en and hu and en != hu, f"{key} needs distinct versions of {field}")
-    if t["collection"] == "arts":
-        require(len(t["metadata"]) >= 5 and all(t["metadata"][:5]), key)
+    for lang in ("en", "hu"):
+        body = t[lang]["article"]
+        require("activity" not in t[lang] and "https://" not in body, key)
+        require(len(body.split("\n\n")) >= 2 and len(body.split()) >= 40, key)
     if t["collection"] == "cuisine":
         r = t["recipe"]
         require(r["serves"] in (2, 4, 6, 8, 10, 12) and r["minutes"] > 0, key)
@@ -108,13 +110,27 @@ def validate():
         len(rules) == 12 and all(len(r) == 7 and all(r) and r[-1] in LESSONS for r in rules),
         "Grammar rule or link",
     )
+    chapters = rows("grammar.psv")
+    ids = {c[0] for c in chapters}
+    require(len(chapters) == len(ids) == 40, "Missing grammar chapters")
+    for c in chapters:
+        require(
+            len(c) >= 8 and all(c) and all(len(example.split("~")) == 2 for example in c[6:]), c[0]
+        )
+    forms = rows("paradigms.psv")
+    require(len(forms) == 42, "Missing paradigms")
+    for part, verb, gloss, general, definite in forms:
+        require(part in ids and gloss and len(general.split()) == 6, verb)
+        require(not definite or len(definite.split()) == 6, verb)
     shelf = json.loads((CONTENT / "topics.json").read_text())
     require(
         Counter(t["collection"] for t in shelf)
-        == dict(explore=4, history=4, arts=12, cuisine=6, culture=9),
+        == dict(explore=12, history=24, arts=20, cuisine=13, culture=14),
         "Missing collection entries",
     )
     records = {f"rule-{i}": row for i, row in enumerate(rules)}
+    for chapter in chapters:
+        records["grammar-" + chapter[0]] = [chapter, [f for f in forms if f[0] == chapter[0]]]
     for t in shelf:
         validate_topic(t)
         require(t["id"] not in records, "Repeated topic")
@@ -182,7 +198,7 @@ def main():
         verify_audio()
     if args.action == "validate":
         print("24 lessons, 144 practice tasks, 144 protected tasks, 36 spares, 6 transfers")
-        print("44 letters, 12 grammar rules, 35 paired topics")
+        print("44 letters, 12 short rules, 40 chapters, 42 paradigms, 83 paired topics")
         print(
             sum(approved(k, v) for k, v in records.items()),
             "of",
@@ -191,7 +207,7 @@ def main():
         )
         return
     if args.key not in records:
-        cli.error("Choose a topic ID or rule-0 to rule-11")
+        cli.error("Choose a topic ID, grammar chapter ID or rule-0 to rule-11")
     record = records[args.key]
     if args.action == "preview":
         print(json.dumps(record, indent=2, ensure_ascii=False))

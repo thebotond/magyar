@@ -22,7 +22,7 @@ test('a second browser cannot read progress or use an inherited login', async ({
     await byName(p, 'Sign in').click()
     await expect(p.locator('.unit')).toHaveCount(6)
     await byName(p, 'Sign out').click()
-    await expect(p.locator('.welcome')).toBeVisible()
+    await expect(p.getByLabel('Magyarul password')).toBeVisible()
     expect(
       (await context.request.get(baseURL + '/api/v1/course')).status(),
     ).toBe(401)
@@ -135,7 +135,9 @@ test('ingredient scaling, shopping list and independent reading edition', async 
   expect(text).toContain(included)
   expect(text).not.toContain(omitted)
   await byName(page, 'HU').click()
-  await expect(page.locator('article.reading > p[lang=hu]')).toBeVisible()
+  await expect(
+    page.locator('article.reading > p[lang=hu]').first(),
+  ).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
   await page.goto('/#/arts')
   const genre = page.getByLabel('Genre', { exact: true })
@@ -147,6 +149,6 @@ test('ingredient scaling, shopping list and independent reading edition', async 
   for (const value of options) {
     await genre.selectOption(value)
     await expect(page.locator('.topics a').first()).toBeVisible()
-    await expect(page.locator('article.reading > p[lang=hu]')).toBeVisible()
+    await expect(page.locator('.topics')).toHaveAttribute('lang', 'hu')
   }
 })

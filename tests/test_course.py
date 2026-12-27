@@ -189,22 +189,18 @@ async def test_flagged_prompt_replaced_and_unscored_practice(client):
 
 
 @pytest.mark.anyio
-async def test_saved_example_returns_tomorrow_without_awarding_marks(client, monkeypatch):
+async def test_saved_example_is_a_note_only(client):
     c, _ = client
     p = await profile(c)
-    today = store.day()
     tag = "word.2-1"
     req = dict(tag=tag, text="Két sajtos pogácsát kérek.")
     assert (await c.put("notebook/" + p, json=req)).is_success
-    due = str(today + timedelta(days=1))
-    body = dict(tag=tag, due=due, recalled=True)
-    assert (await c.post("recall/" + p, json=body)).status_code == 409
-    monkeypatch.setattr(store, "day", lambda: today + timedelta(days=1))
-    assert (await post_ok(c, "recall/" + p, body))["due"] == str(today + timedelta(days=4))
-    assert (await c.post("recall/" + p, json=body)).status_code == 409
+    state = (await c.get("today/" + p)).json()
+    assert state["notes"][tag] == req["text"] and "cards" not in state
+    assert (await c.post("recall/" + p, json={})).status_code in (404,405)
     assert (await c.put("notebook/" + p, json=req | {"text": ""})).is_success
     report = (await c.get("today/" + p)).json()
-    assert not any(report[k] for k in ("skills", "results", "counts", "notes", "cards"))
+    assert not any(report[k] for k in ("skills", "results", "counts", "notes"))
 
 
 @pytest.mark.anyio

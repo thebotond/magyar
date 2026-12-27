@@ -71,4 +71,14 @@
     <path fill="none" stroke="#d68c2c" stroke-width="3.5" stroke-linecap="round" d="M35 31c-7-7 6-9 1-14M49 30c-8-7 7-10 0-18m12 18c-5-6 6-8 1-13"/>
     <path fill="#ffe9bc" d="M48 69q-8-3-13-15l9 3 4-8 4 8 9-3q-5 12-13 15M28 51l5 8-9-3zm40 0-5 8 9-3z"/>
   </symbol>
+  <symbol id="grammar" viewBox="0 0 96 84">
+    <path fill="#164f40" d="M8 65q-5 10 6 10h56q7 0 10-8l7-29H28L18 65Z"/>
+    <path fill="#efbd68" d="M8 63q-4 9 6 9h51q8 0 10-8l8-31H24L15 63Z"/>
+    <path fill="#ffecc2" d="M15 65l8-36q1-6 8-6h52L72 64q0 3-5 4H15Z"/>
+    <path fill="none" stroke="#14604d" stroke-width="3.8" stroke-linecap="round" d="M30 34h20M28 44h14M25 54h10"/>
+    <path fill="#b63121" d="M49 58Q40 35 58 19l1 11 5-17Q73 6 91 3q-2 20-10 29l-12 3 8 2Q66 53 49 58"/>
+    <path fill="none" stroke="#ffc568" stroke-width="3" stroke-linecap="round" d="M48 58L81 14"/>
+    <path stroke="#124b3e" stroke-linecap="round" stroke-width="4" d="M37 71L52 51"/>
+    <use xlink:href="#flower" transform="translate(22 65) scale(.52)"/>
+  </symbol>
 </svg>

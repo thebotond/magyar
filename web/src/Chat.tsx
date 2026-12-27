@@ -1,7 +1,6 @@
 import { flushSync } from 'react-dom'
 import { note, uid } from './net'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ScriptedChat } from './ScriptedChat'
 import type { Language } from './navigation'
 import {
   ask,
@@ -21,7 +20,6 @@ const labels = {
     free: 'Conversation',
     guided: 'Role-play',
     writing: 'Writing desk',
-    offline: 'Scripted practice',
     level: 'Level',
     beginner: 'Beginner · A1',
     elementary: 'Elementary · A2',
@@ -67,12 +65,11 @@ const labels = {
     alternative: 'Suggested alternative',
     privacy: 'Local AI · Draft language advice',
     unavailable:
-      'The local tutor is unavailable. Your draft is still here. Retry or use scripted practice.',
-    busy: 'The tutor or GPU is busy. Try again when it is free, or switch to scripted practice.',
+      'The local tutor is unavailable. Your draft is still here. Try again in a moment.',
+    busy: 'The tutor or GPU is busy. Try again when it is free.',
     invalid:
       'The model could not produce reliable structured feedback. Try rephrasing your message.',
-    disabled:
-      'The local tutor is disabled for this installation. Scripted practice is available.',
+    disabled: 'The local tutor is disabled for this installation.',
     stopped: 'Reply stopped. You can try again.',
     apply: 'Revise and retry',
     export: 'Download transcript',
@@ -86,7 +83,6 @@ const labels = {
     free: 'Beszélgetés',
     guided: 'Szerepjáték',
     writing: 'Írásgyakorlat',
-    offline: 'Előre megírt párbeszéd',
     level: 'Szint',
     beginner: 'Kezdő · A1',
     elementary: 'Alapszint · A2',
@@ -132,12 +128,11 @@ const labels = {
     alternative: 'Másik megfogalmazás',
     privacy: 'Helyi AI · Próbaüzem',
     unavailable:
-      'A helyi modell nem elérhető. Az üzeneted megmaradt. Próbáld újra, vagy válts a párbeszédre.',
-    busy: 'A modell vagy a videókártya foglalt. Próbáld később, vagy válts a párbeszédre.',
+      'A helyi modell nem elérhető. Az üzeneted megmaradt. Próbáld újra!',
+    busy: 'A modell vagy a videókártya foglalt. Próbáld újra később!',
     invalid:
       'A modell válasza nem volt ellenőrizhető. Próbáld meg másképp megfogalmazni!',
-    disabled:
-      'A helyi modell ki van kapcsolva. Az előre megírt párbeszéd elérhető.',
+    disabled: 'A helyi modell ki van kapcsolva.',
     stopped: 'A válasz leállt. Újra próbálhatod.',
     apply: 'Javítás és újrapróbálás',
     export: 'Beszélgetés letöltése',
@@ -149,7 +144,7 @@ const labels = {
   },
 }
 type Labels = typeof labels.en
-const modes = ['free', 'guided', 'writing', 'offline'] as const
+const modes = ['free', 'guided', 'writing'] as const
 const accents = 'áéíóöőúüűÁÉÍÓÖŐÚÜŰ'.split('')
 
 function ReplyCard({
@@ -261,7 +256,6 @@ function ReplyCard({
 export function Chat({ lang }: { lang: Language }) {
   const t = labels[lang]
   const [settings, setSettings] = useState<Settings>(defaults)
-  const [offline, setOffline] = useState(false)
   const [exchanges, setExchanges] = useState<Exchange[]>([])
   const [draft, setDraft] = useState('')
   const [previous, remember] = useState<string | null>(null)
@@ -355,19 +349,10 @@ export function Chat({ lang }: { lang: Language }) {
     return true
   }
   function select(mode: (typeof modes)[number]) {
-    if (mode === 'offline') {
-      remember(null)
-      setExampleState('')
-      cancel()
-      speech.stopPlayback()
-      setOffline(true)
-      return
-    }
     if (settings.mode !== mode) {
       if (!reset()) return
       update('mode', mode)
     }
-    setOffline(false)
   }
   async function send(
     operation: 'reply' | 'review',
@@ -563,7 +548,7 @@ export function Chat({ lang }: { lang: Language }) {
         {modes.map((mode) => (
           <button
             key={mode}
-            aria-pressed={offline ? mode === 'offline' : mode === settings.mode}
+            aria-pressed={mode === settings.mode}
             onClick={() => select(mode)}
             disabled={
               busy || capturing || learner.working || learner.state === 'saving'
@@ -573,313 +558,325 @@ export function Chat({ lang }: { lang: Language }) {
           </button>
         ))}
       </div>
-      {offline ? (
-        <ScriptedChat lang={lang} />
-      ) : (
-        <>
-          <LearnerPanel
-            lang={lang}
-            learner={learner}
-            disabled={busy || capturing}
-            exchanges={exchanges}
-            settings={settings}
-            onSwitch={clearChat}
-            onLoad={(saved) => {
-              clearChat()
-              setSettings({ ...defaults, ...saved.settings })
-              setExchanges(saved.exchanges)
-            }}
-          />
-          <div className="tutor-layout">
-            <aside className="panel tutor-controls">
-              <img src="/sprig.svg" width="116" height="34" alt="" />
-              <p className="model-status" role="status">
-                {stateText}
-                {model && <small>{model}</small>}
-              </p>
-              {options('level', t.level, [
-                'beginner',
-                'elementary',
-                'intermediate',
-              ])}
-              {settings.mode === 'guided' &&
-                options('scene', t.scene, [
-                  'introductions',
-                  'bakery',
-                  'restaurant',
-                  'travel',
-                  'home',
-                  'shopping',
-                ])}
-              {options('support', t.support, ['english', 'hungarian', 'none'])}
-              {options('feedback', t.feedback, [
-                'immediate',
-                'after',
-                'on_request',
-              ])}
-              {options('response_length', t.response_length, [
-                'concise',
-                'balanced',
-                'detailed',
-              ])}
-              {options('model_choice', t.model_choice, [
-                'automatic',
-                'fast',
-                'large',
-              ])}
-              <VoiceSettings
-                s={speech}
-                lang={lang}
-                disabled={busy || capturing}
-              />
-              <button
-                className="text-button"
-                disabled={busy || capturing || learner.working}
-                onClick={reset}
-              >
-                {t.reset}
-              </button>
-              <button
-                className="text-button"
-                disabled={!exchanges.length || busy}
-                onClick={download}
-              >
-                {t.export}
-              </button>
-            </aside>
-            <section className="panel tutor-chat">
-              <div className="bar tutor-title">
-                <strong>{t[settings.mode]}</strong>
-                <span className="muted">
-                  {t.privacy} ·{' '}
-                  {learner.profile
-                    ? lang === 'hu'
-                      ? 'Helyi mentés'
-                      : 'Local saving'
-                    : lang === 'hu'
-                      ? 'Vendég, nincs mentés'
-                      : 'Guest, no saving'}
-                </span>
+      <LearnerPanel
+        lang={lang}
+        learner={learner}
+        disabled={busy || capturing}
+        exchanges={exchanges}
+        settings={settings}
+        onSwitch={clearChat}
+        onLoad={(saved) => {
+          clearChat()
+          setSettings({ ...defaults, ...saved.settings })
+          setExchanges(saved.exchanges)
+        }}
+      />
+      <div className="tutor-layout">
+        <aside className="panel tutor-controls">
+          <img src="/sprig.svg" width="116" height="34" alt="" />
+          <p className="model-status" role="status">
+            {stateText}
+            {model && <small>{model}</small>}
+          </p>
+          {options('level', t.level, [
+            'beginner',
+            'elementary',
+            'intermediate',
+          ])}
+          {settings.mode === 'guided' &&
+            options('scene', t.scene, [
+              'introductions',
+              'bakery',
+              'restaurant',
+              'travel',
+              'home',
+              'shopping',
+            ])}
+          {options('support', t.support, ['english', 'hungarian', 'none'])}
+          {options('feedback', t.feedback, [
+            'immediate',
+            'after',
+            'on_request',
+          ])}
+          {options('response_length', t.response_length, [
+            'concise',
+            'balanced',
+            'detailed',
+          ])}
+          {options('model_choice', t.model_choice, [
+            'automatic',
+            'fast',
+            'large',
+          ])}
+          <VoiceSettings s={speech} lang={lang} disabled={busy || capturing} />
+          <button
+            className="text-button"
+            disabled={busy || capturing || learner.working}
+            onClick={reset}
+          >
+            {t.reset}
+          </button>
+          <button
+            className="text-button"
+            disabled={!exchanges.length || busy}
+            onClick={download}
+          >
+            {t.export}
+          </button>
+        </aside>
+        <section className="panel tutor-chat">
+          <div className="bar tutor-title">
+            <strong>{t[settings.mode]}</strong>
+            <span className="muted">
+              {t.privacy} ·{' '}
+              {learner.profile
+                ? lang === 'hu'
+                  ? 'Helyi mentés'
+                  : 'Local saving'
+                : lang === 'hu'
+                  ? 'Vendég, nincs mentés'
+                  : 'Guest, no saving'}
+            </span>
+          </div>
+          <div
+            className="tutor-log"
+            ref={log}
+            role="log"
+            aria-label={t[settings.mode]}
+          >
+            {!exchanges.length && (
+              <div className="chat-empty">
+                <h2 lang="hu">{t.welcome}</h2>
+                <p>
+                  {settings.mode === 'free'
+                    ? t.freeHint
+                    : settings.mode === 'guided'
+                      ? t.guidedHint
+                      : t.writingHint}
+                </p>
               </div>
-              <div
-                className="tutor-log"
-                ref={log}
-                role="log"
-                aria-label={t[settings.mode]}
-              >
-                {!exchanges.length && (
-                  <div className="chat-empty">
-                    <h2 lang="hu">{t.welcome}</h2>
-                    <p>
-                      {settings.mode === 'free'
-                        ? t.freeHint
-                        : settings.mode === 'guided'
-                          ? t.guidedHint
-                          : t.writingHint}
-                    </p>
+            )}
+            {exchanges.map((e, i) => (
+              <div className="exchange" key={i}>
+                <div className="bubble user-bubble" lang="hu">
+                  {e.message}
+                </div>
+                {settings.feedback !== 'immediate' && !busy && (
+                  <button
+                    className="text-button review-turn"
+                    onClick={() => void send('review', i)}
+                  >
+                    {lang === 'en'
+                      ? 'Review this message'
+                      : 'Üzenet ellenőrzése'}
+                  </button>
+                )}
+                <ReplyCard
+                  reply={e.reply}
+                  support={e.support}
+                  t={t}
+                  originalMessage={e.message}
+                  speech={speech}
+                  lang={lang}
+                  locked={busy || capturing}
+                  onSuggestion={
+                    i === exchanges.length - 1 && !busy
+                      ? replaceDraft
+                      : undefined
+                  }
+                />
+                {i === exchanges.length - 1 && (
+                  <button
+                    type="button"
+                    className="text-button expand-answer"
+                    disabled={
+                      busy ||
+                      capturing ||
+                      !!draft.trim() ||
+                      learner.working ||
+                      learner.state === 'saving'
+                    }
+                    onClick={() =>
+                      void send(
+                        'reply',
+                        i,
+                        lang === 'hu'
+                          ? 'Fejtsd ki bővebben az előző válaszodat két konkrét példával!'
+                          : 'Explain your last answer in more detail with two specific examples.',
+                      )
+                    }
+                  >
+                    {lang === 'hu'
+                      ? 'Részletesebben'
+                      : 'Explain in more detail'}
+                  </button>
+                )}
+                {settings.mode === 'writing' && (
+                  <div className="compare-writing">
+                    <div>
+                      <b>{lang === 'hu' ? 'Eredeti' : 'Original'}</b>
+                      <p lang="hu">{e.message}</p>
+                    </div>
+                    <div>
+                      <b>{lang === 'hu' ? 'Átdolgozás' : 'Revision'}</b>
+                      <p lang="hu">
+                        {[e.review?.reply.correction || e.reply.correction].map(
+                          (c) =>
+                            c
+                              ? e.message.replace(c.original, c.revised)
+                              : e.message,
+                        )}
+                      </p>
+                      <button
+                        className="text-button"
+                        disabled={busy}
+                        onClick={() => replaceDraft(e.message)}
+                      >
+                        {lang === 'hu' ? 'Szerkesztés' : 'Edit original'}
+                      </button>
+                    </div>
                   </div>
                 )}
-                {exchanges.map((e, i) => (
-                  <div className="exchange" key={i}>
-                    <div className="bubble user-bubble" lang="hu">
-                      {e.message}
-                    </div>
-                    {settings.feedback !== 'immediate' && !busy && (
-                      <button
-                        className="text-button review-turn"
-                        onClick={() => void send('review', i)}
-                      >
-                        {lang === 'en'
-                          ? 'Review this message'
-                          : 'Üzenet ellenőrzése'}
-                      </button>
-                    )}
+                {learner.profile && (
+                  <button
+                    className="text-button"
+                    onClick={() => keep(e.reply.reply_hu)}
+                  >
+                    {lang === 'hu' ? 'Mentés a füzetbe' : 'Save example'}
+                  </button>
+                )}
+                {e.review && (
+                  <div className="review-box">
+                    <strong>{t.reviewTitle}</strong>
                     <ReplyCard
-                      reply={e.reply}
-                      support={e.support}
+                      reply={e.review.reply}
+                      support={e.review.support}
                       t={t}
                       originalMessage={e.message}
                       speech={speech}
                       lang={lang}
                       locked={busy || capturing}
-                      onSuggestion={
-                        i === exchanges.length - 1 && !busy
-                          ? replaceDraft
-                          : undefined
-                      }
+                      onSuggestion={!busy ? replaceDraft : undefined}
                     />
-                    {settings.mode === 'writing' && (
-                      <div className="compare-writing">
-                        <div>
-                          <b>{lang === 'hu' ? 'Eredeti' : 'Original'}</b>
-                          <p lang="hu">{e.message}</p>
-                        </div>
-                        <div>
-                          <b>{lang === 'hu' ? 'Átdolgozás' : 'Revision'}</b>
-                          <p lang="hu">
-                            {[
-                              e.review?.reply.correction || e.reply.correction,
-                            ].map((c) =>
-                              c
-                                ? e.message.replace(c.original, c.revised)
-                                : e.message,
-                            )}
-                          </p>
-                          <button
-                            className="text-button"
-                            disabled={busy}
-                            onClick={() => replaceDraft(e.message)}
-                          >
-                            {lang === 'hu' ? 'Szerkesztés' : 'Edit original'}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                    {learner.profile && (
-                      <button
-                        className="text-button"
-                        onClick={() => keep(e.reply.reply_hu)}
-                      >
-                        {lang === 'hu' ? 'Mentés a füzetbe' : 'Save example'}
-                      </button>
-                    )}
-                    {e.review && (
-                      <div className="review-box">
-                        <strong>{t.reviewTitle}</strong>
-                        <ReplyCard
-                          reply={e.review.reply}
-                          support={e.review.support}
-                          t={t}
-                          originalMessage={e.message}
-                          speech={speech}
-                          lang={lang}
-                          locked={busy || capturing}
-                          onSuggestion={!busy ? replaceDraft : undefined}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-                {busy && (
-                  <div className="wait-reply" role="status">
-                    {t.working}
                   </div>
                 )}
               </div>
-              {error && (
-                <p className="chat-error" role="alert">
-                  {errorText}
-                </p>
-              )}
-              {exchanges.length > 0 && !busy && (
-                <button
-                  className="text-button"
-                  onClick={() => void send('review')}
-                >
-                  {t.review}
-                </button>
-              )}
-              {exampleState && <span role="status">{exampleState}</span>}
-              {previous !== null && (
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setDraft(previous)
-                    remember(null)
-                  }}
-                >
-                  {lang === 'hu' ? 'Visszavonás' : 'Undo edit'}
-                </button>
-              )}
-              {error && (
-                <a className="text-button" href="#/lessons/reference">
-                  {lang === 'hu' ? 'Kisokos' : 'Look up a rule'}
-                </a>
-              )}
-              <VoiceComposer
-                s={speech}
-                lang={lang}
-                disabled={busy || learner.working}
-              />
-              <form
-                className="compose"
-                onSubmit={(e: FormEvent) => {
+            ))}
+            {busy && (
+              <div className="wait-reply" role="status">
+                {t.working}
+              </div>
+            )}
+          </div>
+          {error && (
+            <p className="chat-error" role="alert">
+              {errorText}
+            </p>
+          )}
+          {exchanges.length > 0 && !busy && (
+            <button className="text-button" onClick={() => void send('review')}>
+              {t.review}
+            </button>
+          )}
+          {exampleState && <span role="status">{exampleState}</span>}
+          {previous !== null && (
+            <button
+              className="text-button"
+              onClick={() => {
+                setDraft(previous)
+                remember(null)
+              }}
+            >
+              {lang === 'hu' ? 'Visszavonás' : 'Undo edit'}
+            </button>
+          )}
+          {error && (
+            <a className="text-button" href="#/lessons/reference">
+              {lang === 'hu' ? 'Kisokos' : 'Look up a rule'}
+            </a>
+          )}
+          <VoiceComposer
+            s={speech}
+            lang={lang}
+            disabled={busy || learner.working}
+          />
+          <form
+            className="compose"
+            onSubmit={(e: FormEvent) => {
+              e.preventDefault()
+              void send('reply')
+            }}
+          >
+            <label className="sr-only" htmlFor="draft">
+              {t.message}
+            </label>
+            <textarea
+              id="draft"
+              ref={field}
+              rows={3}
+              value={draft}
+              maxLength={1200}
+              disabled={busy || capturing || learner.working}
+              spellCheck={false}
+              placeholder={t.placeholder}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                   e.preventDefault()
                   void send('reply')
-                }}
+                }
+              }}
+            />
+            <div className="compose-tools">
+              <div
+                className="accent-keys"
+                aria-label={
+                  lang === 'en' ? 'Hungarian accents' : 'Magyar ékezetek'
+                }
               >
-                <label className="sr-only" htmlFor="draft">
-                  {t.message}
-                </label>
-                <textarea
-                  id="draft"
-                  ref={field}
-                  rows={3}
-                  value={draft}
-                  maxLength={1200}
-                  disabled={busy || capturing || learner.working}
-                  spellCheck={false}
-                  placeholder={t.placeholder}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                      e.preventDefault()
-                      void send('reply')
-                    }
-                  }}
-                />
-                <div className="compose-tools">
-                  <div
-                    className="accent-keys"
-                    aria-label={
-                      lang === 'en' ? 'Hungarian accents' : 'Magyar ékezetek'
-                    }
+                {accents.map((letter) => (
+                  <button
+                    type="button"
+                    disabled={busy || capturing}
+                    key={letter}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => typeAccent(letter)}
                   >
-                    {accents.map((letter) => (
-                      <button
-                        type="button"
-                        disabled={busy || capturing}
-                        key={letter}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => typeAccent(letter)}
-                      >
-                        {letter}
-                      </button>
-                    ))}
-                  </div>
-                  {busy ? (
-                    <button
-                      key="stop"
-                      type="button"
-                      className="action"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        cancel()
-                      }}
-                    >
-                      {t.stop}
-                    </button>
-                  ) : (
-                    <button
-                      key="send"
-                      type="submit"
-                      className="action"
-                      disabled={
-                        !draft.trim() ||
-                        capturing ||
-                        learner.working ||
-                        learner.state === 'saving'
-                      }
-                    >
-                      {t.send}
-                    </button>
-                  )}
-                </div>
-              </form>
-            </section>
-          </div>
-        </>
-      )}
+                    {letter}
+                  </button>
+                ))}
+              </div>
+              {busy ? (
+                <button
+                  key="stop"
+                  type="button"
+                  className="action"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    cancel()
+                  }}
+                >
+                  {t.stop}
+                </button>
+              ) : (
+                <button
+                  key="send"
+                  type="submit"
+                  className="action"
+                  disabled={
+                    !draft.trim() ||
+                    capturing ||
+                    learner.working ||
+                    learner.state === 'saving'
+                  }
+                >
+                  {t.send}
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+      </div>
     </div>
   )
 }

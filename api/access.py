@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import Field
 
 from api.speech import parse
@@ -20,6 +20,7 @@ from api.tutor import StrictModel
 
 COOKIE = "magyarul_session"
 HOURS = 12
+UNLOCK = Path(__file__).with_name("unlock.html").read_text(encoding="utf-8")
 
 
 def derive(value, salt):
@@ -71,7 +72,7 @@ class Access:
 
     def guard(self, request):
         path = request.url.path
-        if not path.startswith("/api/"):
+        if path == "/health":
             return
         if request.method not in ("GET", "HEAD") and request.headers.get("origin") != self.origin:
             return JSONResponse({"error": "origin"}, 403)
@@ -79,6 +80,10 @@ class Access:
             return
         row = self.current(request)
         if not row:
+            if request.method in ("GET", "HEAD") and path in ("/", "/index.html"):
+                nonce = secrets.token_urlsafe(24)
+                request.state.unlock_nonce = nonce
+                return HTMLResponse(UNLOCK.replace("NONCE", nonce))
             return JSONResponse({"error": "login_required"}, 401)
         if request.method not in ("GET", "HEAD") and not secrets.compare_digest(
             request.headers.get("x-magyarul-csrf", "").encode(), row["csrf"].encode()
@@ -98,7 +103,11 @@ class Access:
         @router.get("/session")
         def session(request: Request):
             row = self.current(request)
-            return {"configured": self.configured(), "csrf": row["csrf"] if row else None}
+            return {
+                "configured": self.configured(),
+                "csrf": row["csrf"] if row else None,
+                "remaining": max(0, int(row["expires"] - time.monotonic())) if row else 0,
+            }
 
         @router.post("/login")
         async def login(request: Request):
@@ -134,7 +143,7 @@ class Access:
                     max_age=HOURS * 3600,
                     httponly=True,
                     samesite="strict",
-                    path="/api/",
+                    path="/",
                 )
                 return result
 
@@ -142,7 +151,7 @@ class Access:
         def logout(request: Request):
             self.sessions.pop(request.cookies.get(COOKIE, ""), None)
             response = JSONResponse({"signed_out": True})
-            response.delete_cookie(COOKIE, path="/api/")
+            response.delete_cookie(COOKIE, path="/")
             return response
 
         return router

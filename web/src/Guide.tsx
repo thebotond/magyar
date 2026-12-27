@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import type { Collection, Language } from './navigation'
 import { local, root, note, learnerId } from './net'
 import './collections.css'
 type Pair = [string, string]
-type Edition = { article: string; activity: string; level: string }
+type Edition = { article: string }
 type Recipe = {
   serves: number
   minutes: number
@@ -17,12 +17,10 @@ type Topic = {
   name: string
   collection: Collection
   label: Pair
-  word: Pair
-  source: Pair
-  lesson: string
+  title: Pair
+  group: string
   published: boolean
   metadata: string[]
-  audio: string
   en: Edition
   hu: Edition
   recipe?: Recipe
@@ -36,6 +34,8 @@ const fold = (v: string) =>
 const tags: Record<string, string> = {
   Classical: 'Klasszikus zene',
   'Folk and dance': 'Népzene és tánc',
+  Drama: 'Dráma',
+  Drawing: 'Rajz',
   Jazz: 'Dzsessz',
   'Alternative rock': 'Alternatív rock',
   Pop: 'Pop',
@@ -81,9 +81,7 @@ function Cookbook({
       ) +
       (i.unit === 'db' ? (hu ? ' db' : '') : ' ' + i.unit) +
       ' ' +
-      i.name[l] +
-      ' · ' +
-      i.name[1 - l],
+      i.name[reading === 'hu' ? 1 : 0],
   )
   function download() {
     const blob = new Blob(
@@ -153,18 +151,11 @@ function Cookbook({
       <small role="status">{copied}</small>
       <h3>{hu ? 'Elkészítés' : 'Method'}</h3>
       <p lang={reading}>{r.method[reading === 'hu' ? 1 : 0]}</p>
-      {['paprikas', 'kaposzta', 'gulyas'].includes(entry.id) && (
+      {['paprikas', 'kaposzta', 'gulyas', 'csusza'].includes(entry.id) && (
         <p className="muted">
           {hu
             ? 'Tiszta hőmérővel ellenőrizd, hogy a hús közepe legalább 30 másodpercen át eléri-e a 75 °C-ot.'
             : 'Use a clean food probe to check that the centre of the meat reaches 75 °C for at least 30 seconds.'}{' '}
-          <a
-            href="https://www.gov.uk/food-hygiene-businesses/cooking"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GOV.UK ↗
-          </a>
         </p>
       )}
       <small>
@@ -177,263 +168,186 @@ function Cookbook({
   )
 }
 
+const shelves: Record<Collection, Record<string, Pair>> = {
+  explore: {
+    cities: ['Cities', 'Városok'],
+    heritage: ['Historic sites', 'Történelmi helyszínek'],
+    nature: ['Landscapes', 'Tájak'],
+  },
+  history: {
+    medieval: ['895–1490 · Medieval Hungary', '895–1490 · Középkor'],
+    ottoman: [
+      '1526–1790 · Ottoman and Habsburg rule',
+      '1526–1790 · Hódoltság és Habsburg-kor',
+    ],
+    reform: [
+      '1825–1914 · Reform and dualism',
+      '1825–1914 · Reformkor és dualizmus',
+    ],
+    wars: ['1914–1945 · The world wars', '1914–1945 · Világháborúk'],
+    modern: ['1945–2026 · Modern Hungary', '1945–2026 · Közelmúlt'],
+  },
+  culture: {
+    traditions: ['Traditions', 'Hagyományok'],
+    folklore: ['Folklore', 'Népköltészet és hiedelmek'],
+    crafts: ['Folk crafts', 'Népi mesterségek'],
+    community: ['Community life', 'Közösségi élet'],
+  },
+  arts: {
+    music: ['Music', 'Zene'],
+    film: ['Film', 'Film'],
+    pictures: ['Paintings & drawings', 'Festmények és rajzok'],
+  },
+  cuisine: {
+    starters: ['Starters', 'Előételek'],
+    mains: ['Mains', 'Főételek'],
+    desserts: ['Desserts', 'Desszertek'],
+  },
+}
+
 function Reading({
-  entry: t,
+  entry,
   lang,
   reading,
-  change,
   pid,
-  notes,
+  text,
   update,
 }: {
   entry: Topic
   lang: Language
   reading: Language
-  change: (v: Language) => void
   pid: string
-  notes: Record<string, string>
-  update: (tag: string, v: string) => Promise<void>
+  text: string
+  update: (k: string, v: string) => Promise<void>
 }) {
   const hu = lang === 'hu',
-    l = hu ? 1 : 0,
-    text = t[reading],
-    m = t.metadata
-  const [shown, reveal] = useState(false),
+    i = reading === 'hu' ? 1 : 0
+  const [draft, type] = useState<string>(),
+    [state, status] = useState(''),
     [voice, select] = useState('anna'),
-    [problem, fail] = useState(false),
-    [message, msg] = useState(''),
-    [draft, write] = useState<string>(),
-    [playing, mark] = useState('')
-  const tag = 'topic.' + t.id,
-    article = useRef<HTMLAudioElement | null>(null)
-  function stop() {
-    article.current?.pause()
-    article.current = null
-    mark('')
-  }
-  useEffect(
-    () => () => {
-      article.current?.pause()
-    },
-    [],
-  )
-  function listen(part: string) {
-    const was = playing
-    stop()
-    if (was === part) {
-      stop()
-      return
-    }
-    fail(false)
-    const audio = new Audio(
-      root + '/topics/' + t.id + '/clip/' + voice + '?part=' + part,
-    )
-    article.current = audio
-    audio.onended = stop
-    mark(part)
-    audio.play().catch(() => {
-      if (article.current !== audio) return
-      fail(true)
-      stop()
-    })
-  }
-  async function keep(key: string, v: string) {
+    [method, setMethod] = useState(false),
+    [failed, fail] = useState(false)
+  async function save() {
+    status('saving')
     try {
-      await update(key, v)
-      msg(hu ? 'Elmentve' : 'Saved locally')
+      await update('topic.' + entry.id, draft ?? text)
+      status('saved')
     } catch {
-      msg(hu ? 'A mentés nem sikerült' : 'Could not save')
+      status('failed')
     }
   }
+  const src =
+    root +
+    '/topics/' +
+    entry.id +
+    '/clip/' +
+    voice +
+    '?part=' +
+    (method ? 'method' : 'reading')
   return (
-    <article className="panel reading">
-      <div className="task-line">
-        <div className="kicker">{t.label[l]}</div>
-        <div
-          className="languages"
-          role="group"
-          aria-label={hu ? 'Olvasmány nyelve' : 'Reading edition'}
-        >
-          {(['en', 'hu'] as const).map((k) => (
-            <button
-              key={k}
-              aria-pressed={reading === k}
-              onClick={() => change(k)}
-            >
-              {k.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      </div>
-      <h2 lang="hu">{t.name}</h2>
-      {t.collection === 'history' && (
-        <div className="meta">{m.join(' · ')}</div>
-      )}
-      {t.collection === 'arts' && (
-        <div className="meta">
-          {m
-            .slice(1, 5)
-            .map((x) => (hu ? tags[x] || x : x))
-            .join(' · ')}
-        </div>
-      )}
-      {t.collection === 'culture' && m.length > 0 && (
-        <div className="meta">{m[l]}</div>
-      )}
-      {m[5] && <div className="caution">{m[5]}</div>}
-      <p lang={reading}>{text.article}</p>
-      <div className="vocabulary">
-        <div>
-          <span>{hu ? 'Kulcsszó' : 'Key word'}</span>
-          <strong lang="hu">{t.word[0]}</strong>
-          {shown && (
-            <span lang="en" role="status">
-              {t.word[1]}
-            </span>
-          )}
-        </div>
-        <button
-          className="text-button"
-          onClick={() => reveal(!shown)}
-          aria-expanded={shown}
-        >
-          {shown
-            ? hu
-              ? 'Elrejtés'
-              : 'Hide meaning'
-            : hu
-              ? 'Angolul'
-              : 'Show meaning'}
-        </button>
-      </div>
-      <div className="reading-extra">
-        {m[6] && <p>{m[6]}</p>}
-        <div className="phrase">
-          <strong lang="hu">{t.audio}</strong>
-          <div className="links">
-            <button onClick={() => listen('phrase')}>
-              {playing === 'phrase'
-                ? hu
-                  ? 'Leállítás'
-                  : 'Stop'
-                : hu
-                  ? '▶ Meghallgatás'
-                  : '▶ Listen'}
-            </button>
-            <button onClick={() => listen('reading')}>
-              {playing === 'reading'
-                ? hu
-                  ? 'Leállítás'
-                  : 'Stop'
-                : hu
-                  ? '▶ Magyar szöveg'
-                  : '▶ Hungarian article'}
-            </button>
-            {t.recipe && (
-              <button onClick={() => listen('method')}>
-                {playing === 'method'
-                  ? hu
-                    ? 'Leállítás'
-                    : 'Stop'
-                  : hu
-                    ? '▶ Elkészítés'
-                    : '▶ Method in Hungarian'}
-              </button>
-            )}
+    <article className="reading panel">
+      <div className="kicker">{entry.label[i]}</div>
+      <h2 lang={reading}>{entry.title[i]}</h2>
+      {reading === 'en' &&
+        entry.title[0] !== entry.name &&
+        entry.collection !== 'history' && (
+          <div className="work-name" lang="hu">
+            {entry.name}
+          </div>
+        )}
+      {entry[reading].article.split('\n\n').map((p, j) => (
+        <p key={j} lang={reading}>
+          {p}
+        </p>
+      ))}
+      <details className="narration">
+        <summary>{hu ? 'Felolvasás magyarul' : 'Listen in Hungarian'}</summary>
+        <div className="bar">
+          <label>
+            {hu ? 'Hang' : 'Voice'}{' '}
             <select
-              aria-label={hu ? 'Hang' : 'Voice'}
               value={voice}
               onChange={(e) => {
-                stop()
                 select(e.target.value)
+                fail(false)
               }}
             >
               <option value="anna">Anna</option>
               <option value="imre">Imre</option>
             </select>
-            {pid && (
-              <button onClick={() => keep('word.' + t.id, t.audio)}>
-                {hu ? 'Mentés' : 'Save expression'}
-              </button>
-            )}
-          </div>
+          </label>
+          {entry.recipe && (
+            <label>
+              <input
+                type="checkbox"
+                checked={method}
+                onChange={(e) => {
+                  setMethod(e.target.checked)
+                  fail(false)
+                }}
+              />{' '}
+              {hu ? 'Elkészítés' : 'Recipe method'}
+            </label>
+          )}
+          <audio
+            aria-label={hu ? 'Magyar felolvasás' : 'Hungarian reading'}
+            key={src}
+            src={src}
+            controls
+            preload="none"
+            onError={() => fail(true)}
+          />
         </div>
-        {problem && (
-          <small role="alert">
-            {hu ? 'A hang nem érhető el.' : 'Audio unavailable.'}
-          </small>
-        )}
-        <div className="together">
-          <h3>{hu ? 'Próbáljátok ki együtt!' : 'Try it together'}</h3>
-          <p lang={reading}>{text.activity}</p>
-          <a href={'#/lessons/' + t.lesson}>
-            {hu ? 'Kapcsolódó lecke' : 'Related lesson'} →
-          </a>
-        </div>
-        {t.collection === 'explore' && (
-          <a
-            target="_blank"
-            rel="noreferrer"
-            href={
-              'https://www.openstreetmap.org/?mlat=' +
-              m[0] +
-              '&mlon=' +
-              m[1] +
-              '#map=14/' +
-              m[0] +
-              '/' +
-              m[1]
-            }
-          >
-            {hu ? 'Térkép' : 'View on OpenStreetMap'} ↗
-          </a>
-        )}
-        {t.recipe && <Cookbook entry={t} hu={hu} reading={reading} />}
-        {pid ? (
-          <details>
-            <summary>
-              {hu ? 'Saját jegyzet' : 'Private note'}
-              {notes[tag] ? ' ✓' : ''}
-            </summary>
-            <textarea
-              aria-label={hu ? 'Jegyzet' : 'Note'}
-              value={draft ?? notes[tag] ?? ''}
-              rows={3}
-              maxLength={2400}
-              onChange={(e) => write(e.target.value)}
-            />
-            <button
-              className="text-button"
-              onClick={() => keep(tag, draft ?? notes[tag] ?? '')}
-            >
-              {hu ? 'Mentés' : 'Save note'}
-            </button>
-          </details>
-        ) : (
-          <a href="#/lessons">
+        {failed && (
+          <p role="alert">
             {hu
-              ? 'Válassz profilt a jegyzeteléshez'
-              : 'Choose a learner to save notes'}{' '}
-            →
-          </a>
+              ? 'A hangfelvétel nem érhető el.'
+              : 'This recording is unavailable.'}
+          </p>
         )}
-        {message && <small role="status">{message}</small>}
-      </div>
-      <footer>
-        <span>
-          {text.level} ·{' '}
-          {t.published
-            ? hu
-              ? 'Ellenőrzött'
-              : 'Reviewed'
-            : hu
-              ? 'Vázlat'
-              : 'Draft'}
-        </span>
-        <a href={t.source[1]} rel="noopener noreferrer" target="_blank">
-          {t.source[0]} ↗
-        </a>
-      </footer>
+      </details>
+      {entry.recipe && <Cookbook entry={entry} reading={reading} hu={hu} />}
+      {pid && (
+        <details className="reading-extra">
+          <summary>
+            {hu ? 'Saját jegyzet' : 'Private note'}
+            {text ? ' ✓' : ''}
+          </summary>
+          <textarea
+            aria-label={hu ? 'Jegyzet' : 'Note'}
+            maxLength={2500}
+            rows={4}
+            value={draft ?? text}
+            onChange={(e) => {
+              type(e.target.value)
+              status('')
+            }}
+          />
+          <button
+            className="text-button"
+            disabled={state === 'saving'}
+            onClick={save}
+          >
+            {hu ? 'Mentés' : 'Save note'}
+          </button>
+          <span role="status">
+            {state === 'saved'
+              ? ' ✓'
+              : state === 'failed'
+                ? hu
+                  ? 'Nem sikerült menteni.'
+                  : 'Save failed.'
+                : ''}
+          </span>
+        </details>
+      )}
+      {!entry.published && (
+        <footer>
+          {hu
+            ? 'Szerkesztői kézirat · Ellenőrzésre vár'
+            : 'Editorial draft · Awaiting review'}
+        </footer>
+      )}
     </article>
   )
 }
@@ -448,190 +362,234 @@ export function Guide({
   lang: Language
 }) {
   const hu = lang === 'hu',
-    l = hu ? 1 : 0
+    l = hu ? 1 : 0,
+    pid = learnerId(),
+    groups = shelves[collection]
   const [all, set] = useState<Topic[]>([]),
-    [filters, filter] = useState<Record<string, string>>({}),
+    [error, fail] = useState(false),
     [q, query] = useState(''),
-    [reading, choose] = useState<Language>(() =>
-      sessionStorage.getItem('edition') === 'hu' ? 'hu' : 'en',
-    ),
-    [error, fail] = useState(false)
-  const pid = learnerId(),
-    [notes, replace] = useState<Record<string, string>>({})
-  const [resume, setResume] = useState(''),
+    [filters, filter] = useState<Record<number, string>>({})
+  const [reading, choose] = useState<Language>(() =>
+    sessionStorage.getItem('edition') === 'hu' ? 'hu' : 'en',
+  )
+  const [notes, replace] = useState<Record<string, string>>({})
+  const i = reading === 'hu' ? 1 : 0,
+    link = '#/' + collection,
     key = 'pos.' + collection + '.' + reading
+  const selected = all.find((t) => t.id === item),
+    group = selected?.group || (item && Object.hasOwn(groups, item) ? item : '')
+  const resume = all.find((t) => t.id === notes[key])
   useEffect(() => {
-    let alive = true
-    local<Topic[]>('/topics')
-      .then((d) => {
-        if (alive) set(d.filter((t) => t.collection === collection))
+    let active = true
+    local<Topic[]>('/topics?collection=' + collection)
+      .then((v) => {
+        if (active) set(v)
       })
       .catch(() => fail(true))
     if (pid)
       local<Notes>('/today/' + pid)
-        .then((d) => {
-          if (alive) {
-            replace(d.notes)
-            if (!item) setResume(d.notes[key] || '')
-          }
+        .then((v) => {
+          if (active) replace(v.notes)
         })
         .catch(() => {})
     return () => {
-      alive = false
+      active = false
     }
   }, [collection, pid])
   async function update(k: string, v: string) {
-    if (pid) {
-      await note(pid, k, v)
-      replace((old) => ({ ...old, [k]: v }))
-    }
+    await note(pid, k, v)
+    replace((prev) => ({ ...prev, [k]: v }))
   }
   useEffect(() => {
-    if (pid && item && all.some((t) => t.id === item))
-      void update(key, item).catch(() => {})
-  }, [item, all, pid, key])
-  function change(v: Language) {
-    sessionStorage.setItem('edition', v)
-    choose(v)
-    if (!item) setResume(notes['pos.' + collection + '.' + v] || '')
+    if (pid && selected) void update(key, selected.id).catch(() => {})
+  }, [key, pid, selected])
+  function reset() {
+    filter({})
+    query('')
   }
-  const art = collection === 'arts',
-    food = collection === 'cuisine'
-  const labels = art
-    ? hu
-      ? ['Műfaj', 'Hangulat', 'Korszak', 'Tempó', 'Szint']
-      : ['Genre', 'Mood', 'Period', 'Pace', 'Level']
-    : food
+  const titles =
+    collection === 'arts'
       ? hu
-        ? ['Fogás', 'Alkalom', 'Idő']
-        : ['Course', 'Occasion', 'Time']
-      : collection === 'culture'
-        ? [hu ? 'Időszak' : 'Season']
+        ? ['Műfaj', 'Hangulat', 'Korszak', 'Tempó']
+        : ['Genre', 'Mood', 'Period', 'Pace']
+      : collection === 'cuisine'
+        ? hu
+          ? ['Idő']
+          : ['Time']
         : []
   function values(t: Topic) {
-    return art
-      ? t.metadata.slice(0, 5)
-      : food
-        ? [
-            t.label[0],
-            t.recipe?.occasion[0] || '',
-            String(t.recipe?.minutes || 0),
-          ]
-        : [t.metadata[0] || '']
+    return t.recipe
+      ? [
+          t.recipe.minutes <= 30
+            ? '≤ 30 min'
+            : t.recipe.minutes <= 60
+              ? '31–60 min'
+              : '> 60 min',
+        ]
+      : t.metadata
   }
-  const list = all.filter(
+  const pool = all.filter((t) => !group || t.group === group)
+  const list = pool.filter(
     (t) =>
       fold(
         [
-          t.name,
-          t.label.join(' '),
-          t.word.join(' '),
-          t[reading].article,
-          ...(t.recipe?.ingredients || []).map((i) => i.name.join(' ')),
+          t.title.join(' '),
+          ...t.label,
+          t.en.article,
+          t.hu.article,
+          ...(t.recipe?.ingredients || []).map((n) => n.name.join(' ')),
         ].join(' '),
       ).includes(fold(q.trim())) &&
       Object.entries(filters).every(
-        ([i, v]) => !v || values(t)[Number(i)] === v,
+        ([a, v]) => !v || values(t)[Number(a)] === v,
       ),
   )
-  const chosen = list.find((t) => t.id === (item || resume)) || list[0]
+  const index = pool.findIndex((t) => t.id === item)
   if (error)
     return (
-      <p role="alert">
-        {hu ? 'Nem érhetők el a témák.' : 'Topics unavailable.'}{' '}
-        <button onClick={() => location.reload()}>
-          {hu ? 'Újra' : 'Retry'}
-        </button>
-      </p>
+      <button className="action" onClick={() => location.reload()}>
+        {hu ? 'Újrapróbálom' : 'Retry'}
+      </button>
     )
   if (!all.length) return <p role="status">…</p>
   return (
-    <>
-      <div className="library-filter">
-        <input
-          type="search"
-          aria-label={hu ? 'Keresés' : 'Search topics'}
-          value={q}
-          onChange={(e) => query(e.target.value)}
-          placeholder={
-            food
-              ? hu
-                ? 'Étel vagy hozzávaló'
-                : 'Dish or ingredient'
-              : hu
-                ? 'Keresés'
-                : 'Search topics'
-          }
-        />
-        {labels.map((title, i) => (
-          <select
-            key={i}
-            aria-label={title}
-            value={filters[i] || ''}
-            onChange={(e) => filter({ ...filters, [i]: e.target.value })}
+    <section className="catalog">
+      <div className="bar catalog-head">
+        <nav className="shelves" aria-label={hu ? 'Témakörök' : 'Categories'}>
+          <a
+            href={link}
+            aria-current={!group ? 'page' : undefined}
+            onClick={reset}
           >
-            <option value="">{title}</option>
-            {[...new Set(all.map((t) => values(t)[i]).filter(Boolean))].map(
-              (v) => {
-                const t = all.find((t) => values(t)[i] === v)!
-                return (
-                  <option value={v} key={v}>
-                    {art
-                      ? hu
-                        ? tags[v] || v
-                        : v
-                      : food
-                        ? i === 0
-                          ? t.label[l]
-                          : i === 1
-                            ? t.recipe?.occasion[l]
-                            : v + (hu ? ' perc' : ' min')
-                        : t.metadata[l]}
-                  </option>
-                )
-              },
-            )}
-          </select>
-        ))}
-        {(q || Object.values(filters).some(Boolean)) && (
-          <button
-            onClick={() => {
-              query('')
-              filter({})
-            }}
-          >
-            {hu ? 'Alaphelyzet' : 'Reset'}
-          </button>
-        )}
+            {hu ? 'Összes' : 'All'} · {all.length}
+          </a>
+          {Object.entries(groups).map(([id, title]) => (
+            <a
+              href={link + '/' + id}
+              key={id}
+              onClick={reset}
+              aria-current={group === id ? 'page' : undefined}
+            >
+              {title[l]}
+            </a>
+          ))}
+        </nav>
+        <div
+          className="edition"
+          role="group"
+          aria-label={hu ? 'Olvasási nyelv' : 'Reading edition'}
+        >
+          <span>{hu ? 'Cikk' : 'Read'}</span>
+          {(['en', 'hu'] as const).map((code) => (
+            <button
+              key={code}
+              aria-pressed={reading === code}
+              onClick={() => {
+                sessionStorage.setItem('edition', code)
+                choose(code)
+              }}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
-      {chosen ? (
-        <div className="guide">
-          <nav className="topics" aria-label={hu ? 'Témák' : 'Topics'}>
-            {list.map((t) => (
-              <a
-                href={'#/' + collection + '/' + t.id}
-                key={t.id}
-                aria-current={t === chosen ? 'true' : undefined}
-              >
-                <small>{t.label[l]}</small>
-                <strong lang="hu">{t.name}</strong>
-              </a>
-            ))}
-          </nav>
+      {selected ? (
+        <div className="reader">
+          <a className="text-button" href={link + '/' + group}>
+            ← {groups[group][l]}
+          </a>
           <Reading
-            key={chosen.id}
-            entry={chosen}
+            key={selected.id}
+            entry={selected}
             lang={lang}
             reading={reading}
-            change={change}
             pid={pid}
-            notes={notes}
+            text={notes['topic.' + selected.id] || ''}
             update={update}
           />
+          <nav className="turn-page">
+            {index > 0 && (
+              <a href={link + '/' + pool[index - 1].id}>
+                ← {pool[index - 1].title[i]}
+              </a>
+            )}
+            {index < pool.length - 1 && (
+              <a href={link + '/' + pool[index + 1].id}>
+                {pool[index + 1].title[i]} →
+              </a>
+            )}
+          </nav>
         </div>
       ) : (
-        <p role="status">{hu ? 'Nincs találat.' : 'No matches.'}</p>
+        <>
+          {group && <h2>{groups[group][l]}</h2>}
+          {!group && resume && (
+            <a className="text-button" href={link + '/' + resume.id}>
+              {hu ? 'Folytatás' : 'Continue'} · {resume.title[i]} →
+            </a>
+          )}
+          <div className="library-filter">
+            <input
+              type="search"
+              aria-label={hu ? 'Keresés' : 'Search'}
+              placeholder={hu ? 'Keresés a cikkekben…' : 'Search articles…'}
+              value={q}
+              onChange={(e) => query(e.target.value)}
+            />
+            {titles.map((title, n) => {
+              const options = [
+                ...new Set(pool.map((t) => values(t)[n]).filter(Boolean)),
+              ]
+              return (
+                options.length > 1 && (
+                  <select
+                    key={title}
+                    aria-label={title}
+                    value={filters[n] || ''}
+                    onChange={(e) =>
+                      filter({ ...filters, [n]: e.target.value })
+                    }
+                  >
+                    <option value="">{title}</option>
+                    {options.map((o) => (
+                      <option value={o} key={o}>
+                        {hu ? tags[o] || o : o}
+                      </option>
+                    ))}
+                  </select>
+                )
+              )
+            })}
+            {(q || Object.values(filters).some(Boolean)) && (
+              <button className="text-button" onClick={reset}>
+                {hu ? 'Törlés' : 'Clear'}
+              </button>
+            )}
+          </div>
+          {!list.length && (
+            <p role="status">
+              {hu ? 'Nincs találat.' : 'No matching articles.'}
+            </p>
+          )}
+          <div className={'topics catalogue-list ' + collection} lang={reading}>
+            {list.map((t) => (
+              <a key={t.id} href={link + '/' + t.id}>
+                <small>
+                  {t.recipe
+                    ? t.recipe.minutes + (i ? ' perc' : ' min')
+                    : t.label[i]}
+                  {collection !== 'history' && ' · ' + groups[t.group][i]}
+                </small>
+                <strong>{t.title[i]}</strong>
+                <span>
+                  {t[reading].article.split(/(?<=[^0-9][.!?])\s+/)[0]}
+                </span>
+              </a>
+            ))}
+          </div>
+        </>
       )}
-    </>
+    </section>
   )
 }

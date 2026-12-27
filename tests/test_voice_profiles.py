@@ -132,8 +132,9 @@ def test_alignment_keeps_accents_and_ignores_punctuation():
 
 def test_reply_length_and_benchmark_schema():
     req = TutorRequest(message="Magyarázd el!", response_length="detailed")
-    assert "four to eight" in instruction(req)
-    assert "two to five" in instruction(req.model_copy(update={"response_length":"balanced"}))
+    assert "two to four clear paragraphs" in instruction(req)
+    assert "two to four" in instruction(req.model_copy(update={"response_length":"balanced"}))
+    assert "60–130" in instruction(TutorRequest(message="Mit csináltál tegnap este?"))
     assert "one or two" in instruction(req.model_copy(update={"response_length":"concise"}))
     model = LocalTutor()
     assert model.profile_for(req.model_copy(update={"model_choice":"fast"})) == (

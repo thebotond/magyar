@@ -1,0 +1,42 @@
+present|vár|wait for|várok vársz vár várunk vártok várnak|várom várod várja várjuk várjátok várják
+present|kér|ask for|kérek kérsz kér kérünk kértek kérnek|kérem kéred kéri kérjük kéritek kérik
+present|olvas|read|olvasok olvasol olvas olvasunk olvastok olvasnak|olvasom olvasod olvassa olvassuk olvassátok olvassák
+present|küld|send|küldök küldesz küld küldünk küldtök küldenek|küldöm küldöd küldi küldjük külditek küldik
+present|néz|watch|nézek nézel néz nézünk néztek néznek|nézem nézed nézi nézzük nézitek nézik
+present|lát|see|látok látsz lát látunk láttok látnak|látom látod látja látjuk látjátok látják
+present|tud|know|tudok tudsz tud tudunk tudtok tudnak|tudom tudod tudja tudjuk tudjátok tudják
+present|megy|go|megyek mész megy megyünk mentek mennek|
+present|jön|come|jövök jössz jön jövünk jöttök jönnek|
+present|vesz|buy|veszek veszel vesz veszünk vesztek vesznek|veszem veszed veszi vesszük veszitek veszik
+present|tesz|put|teszek teszel tesz teszünk tesztek tesznek|teszem teszed teszi tesszük teszitek teszik
+present|visz|take|viszek viszel visz viszünk visztek visznek|viszem viszed viszi visszük viszitek viszik
+ik|eszik|eat|eszem eszel eszik eszünk esztek esznek|eszem eszed eszi esszük eszitek eszik
+ik|iszik|drink|iszom iszol iszik iszunk isztok isznak|iszom iszod issza isszuk isszátok isszák
+ik|alszik|sleep|alszom alszol alszik alszunk alszotok alszanak|
+ik|dolgozik|work|dolgozom dolgozol dolgozik dolgozunk dolgoztok dolgoznak|
+be|van|present|vagyok vagy van vagyunk vagytok vannak|
+be|van · múlt|past|voltam voltál volt voltunk voltatok voltak|
+be|lesz|future|leszek leszel lesz leszünk lesztek lesznek|
+be|lenne|conditional|lennék lennél lenne lennénk lennétek lennének|
+be|legyen|imperative|legyek legyél legyen legyünk legyetek legyenek|
+past|vár|wait for|vártam vártál várt vártunk vártatok vártak|vártam vártad várta vártuk vártátok várták
+past|kér|ask for|kértem kértél kért kértünk kértetek kértek|kértem kérted kérte kértük kértétek kérték
+past|olvas|read|olvastam olvastál olvasott olvastunk olvastatok olvastak|olvastam olvastad olvasta olvastuk olvastátok olvasták
+past|eszik|eat|ettem ettél evett ettünk ettetek ettek|ettem etted ette ettük ettétek ették
+past|megy|go|mentem mentél ment mentünk mentetek mentek|
+past|jön|come|jöttem jöttél jött jöttünk jöttetek jöttek|
+future|fog + főnévi igenév|future auxiliary|fogok fogsz fog fogunk fogtok fognak|fogom fogod fogja fogjuk fogjátok fogják
+conditional|vár|wait for|várnék várnál várna várnánk várnátok várnának|várnám várnád várná várnánk várnátok várnák
+conditional|kér|ask for|kérnék kérnél kérne kérnénk kérnétek kérnének|kérném kérnéd kérné kérnénk kérnétek kérnék
+conditional|eszik|eat|ennék ennél enne ennénk ennétek ennének|enném ennéd enné ennénk ennétek ennék
+conditional|megy|go|mennék mennél menne mennénk mennétek mennének|
+imperative|vár|wait for|várjak várj várjon várjunk várjatok várjanak|várjam várd várja várjuk várjátok várják
+imperative|kér|ask for|kérjek kérj kérjen kérjünk kérjetek kérjenek|kérjem kérd kérje kérjük kérjétek kérjék
+imperative|olvas|read|olvassak olvass olvasson olvassunk olvassatok olvassanak|olvassam olvasd olvassa olvassuk olvassátok olvassák
+imperative|lát|see|lássak láss lásson lássunk lássatok lássanak|lássam lásd lássa lássuk lássátok lássák
+imperative|eszik|eat|egyek egyél egyen együnk egyetek egyenek|egyem edd egye együk egyétek egyék
+imperative|megy|go|menjek menj menjen menjünk menjetek menjenek|
+imperative|jön|come|jöjjek gyere jöjjön jöjjünk gyertek jöjjenek|
+infinitive|várni|to wait|várnom várnod várnia várnunk várnotok várniuk|
+infinitive|kérni|to ask|kérnem kérned kérnie kérnünk kérnetek kérniük|
+infinitive|menni|to go|mennem menned mennie mennünk mennetek menniük|

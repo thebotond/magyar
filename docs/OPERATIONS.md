@@ -17,6 +17,25 @@ Use the Ubuntu checkout under `~/magyarul`. Run `make open` in a terminal. It as
 
 The service stops at shutdown. Use `make open` on the next login. Foreground alternatives are `make run` and `make tutor-run`. Use one launch method at a time. No sudo, network listener beyond loopback, other inference service or Research OS configuration is needed. The optional inference child releases both GPUs after three minutes idle. Wait if tools report a busy device. The CPU speech worker runs offline. The app can use existing verified models by read-only path. No weights or personal data belong in Git.
 
+## Open from another device
+
+Use [Open Magyarul](https://github.com/thebotond/magyar/blob/live/OPEN.md) in the private repository. Choose **Open Magyarul · Belépés** there. A person without repository access can use the current direct HTTPS address. Only give it to members of the household. All profiles share the password. Keep the PC online and awake.
+
+The website uses an outbound [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) with a temporary hostname. GitHub hosts a launcher. The frontend, FastAPI, SQLite, speech processing and LLM run on the home PC. Cloudflare terminates HTTPS and can process the password, text and audio in transit. Use the local address when you want to avoid the relay. This temporary service has no uptime guarantee. A very long model request can time out at the edge.
+
+| Command from the main checkout | Effect |
+| --- | --- |
+| `make web-install` | Download the pinned Linux x86-64 connector if needed. Check its SHA-256 before use. |
+| `make web-start` | Start the local service if necessary, then run the outbound connector and check the anonymous HTTPS gate before updating GitHub. |
+| `make web-status` | Print the fixed launcher and the current direct address. |
+| `make web-stop` | Close the connection and mark the launcher offline. The local app remains available. |
+| `make web-probe` | Optionally test a separate real Quick Tunnel from Chromium using a temporary database, synthetic password and installed audio. Leaves GitHub unchanged. |
+
+Use `make web-start` after a reboot or if the user service has ended. No boot service or privileged SSH changes are installed. The supervisor can restart a failed connector while the local app is active. The launch file lives on the separate `live` branch. It only contains connection instructions and the temporary address. Updating it requires the existing Git SSH remote and push access to that branch. The updater refuses a different remote or unmanaged files. It never force-pushes. A power or network failure can leave an obsolete link. Use only the latest launcher and compare it with `make web-status` when unsure. Do not use old addresses from commit history.
+
+If startup fails, inspect `journalctl --user -u magyarul-web.service` on the PC. The loopback gateway accepts only the specific HTTPS host, rejects foreign origins, restricts routes and uses Secure, HttpOnly, SameSite cookies. The server sends a small sign-in form before loading the interface or artwork. No port forwarding is required. The model, diagnostic endpoint and the connector’s local metrics stay off the public route. The local [session protection](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) also applies to the web session. The app requires a sign-in within five minutes for export and profile removal.
+
+
 ## Windows private connection · preparation only
 
 The forwarding policy is a template. No account, key, SSH configuration, firewall change or private route has been installed on either computer. Keep this step on hold until the owner explicitly approves configuration. Never expose port 8421, port 8422 or SSH to the public internet for this project.
@@ -57,7 +76,7 @@ Suggested retention is seven daily and four weekly snapshots. This is a manual p
 
 ## Editorial work and release
 
-Use `make content` followed by `.venv/bin/python -m scripts.editor preview buso`. Replace the ID to inspect a topic or use `rule-0` to `rule-11`. Keep the independent briefs and check sources, rights, naturalness, target skill, activity, accessibility and the audio. Only after actual reviewer decisions, run `scripts.editor publish` through the same module command with the ID and four decision references using `--english`, `--hungarian`, `--rights` and `--independent`. Inspect the resulting register before committing. Editing the source record revokes its retrieval approval. Topic drafts remain readable in the private pilot. Keep protected forms outside retrieval. Increase the numeric course revision when changing exercise content and append the new `scripts.editor.curriculum_hash()` to `content/versions.json`. Preserve previous entries and commits.
+Use `make content` followed by `.venv/bin/python -m scripts.editor preview buso`. Replace the ID to inspect a topic or use `grammar-focus` for a grammar chapter and `rule-0` to `rule-11` for short notes. Keep the independent briefs and check sources, rights, naturalness, accuracy, accessibility and the audio. Only after actual reviewer decisions, run `scripts.editor publish` through the same module command with the ID and four decision references using `--english`, `--hungarian`, `--rights` and `--independent`. Inspect the resulting register before committing. Editing the source record revokes its retrieval approval. Topic drafts remain readable in the private pilot. Keep protected forms outside retrieval. Increase the numeric course revision when changing exercise content and append the new `scripts.editor.curriculum_hash()` to `content/versions.json`. Preserve previous entries and commits.
 
 Run `make release-check SNAPSHOT="$snapshot"` from the clean candidate with the browsers installed, no competing model service, and a verified snapshot. This runs the fresh checkout checks, content and audio checks, recovery, model hashes, mixed browser session and human evidence gate. The model test uses its own disposable profile and port 18423. No learner material is used. The manual gate alone is `.venv/bin/python -m scripts.release`. It reports each missing item. Record decisions outside Git in `~/.local/state/magyarul/<full-commit>/acceptance.json`. Use the exact commit string under `commit`, paths to the assessed directories under `voice_panel` and `tutor_panel`, and dated reviewer references for each key in `scripts.release.REVIEWS`. Leave unresolved items empty. The release check creates no tags.
 

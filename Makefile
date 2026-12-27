@@ -110,3 +110,11 @@ release-check:
 	$(MAKE) verify-models
 	$(MAKE) pilot
 	$(PY) -m scripts.release
+
+.PHONY: web-install web-start web-stop web-status
+web-install web-start web-stop web-status:
+	./scripts/web.sh $@
+
+.PHONY: web-probe
+web-probe: web-install build
+	./scripts/web_probe.sh

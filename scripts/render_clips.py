@@ -27,7 +27,6 @@ def scripts():
     for entry in json.loads(
         (Path(__file__).resolve().parents[1] / "content/topics.json").read_text()
     ):
-        yield entry["audio"]
         yield entry["hu"]["article"]
         if "recipe" in entry:
             yield entry["recipe"]["method"][1]

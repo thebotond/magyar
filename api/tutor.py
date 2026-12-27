@@ -85,9 +85,52 @@ class TutorReply(StrictModel):
     suggestions: list[Short] = Field(default_factory=list, max_length=3)
 
 
+def response_plan(req: TutorRequest) -> str:
+    """A short exchange and a request for an explanation need different budgets."""
+    text = req.message.casefold()
+    if re.search(r"\b(briefly|in one sentence|just the answer|röviden|egy mondatban)\b", text):
+        return "concise"
+    if re.search(
+        r"\b(in detail|more detail|expand on|elaborate|részletes\w*|bővebben|fejtsd ki)\b", text
+    ):
+        return "detailed"
+    if req.response_length == "concise":
+        return "concise"
+    if re.fullmatch(
+        r"[\s!.,?]*(?:hi|hello|szia|szervusz|thanks|thank you|"
+        r"köszi|köszönöm|jó reggelt|viszlát)[\s!.,?]*",
+        text,
+    ):
+        return "concise"
+    if req.operation == "review" or req.mode == "guided":
+        return req.response_length
+    if (
+        req.response_length == "detailed"
+        or text.count("?") > 1
+        or re.search(
+            r"\b(explain\w*|why|how (?:do|can|does|did|would|should)|compare|difference\w*|"
+            r"examples?|walk me through|tell me (?:more|about)|describe|what (?:happened|caused)|"
+            r"miért|hogyan|különbség\w*|példá\w*|magyaráz\w*|mesél\w*|hasonlíts\w*)\b",
+            text,
+        )
+    ):
+        return "detailed"
+    return "balanced"
+
+
+def needs_expansion(req: TutorRequest, reply: TutorReply) -> bool:
+    """One optional rewrite for thin explanations. Keep the valid draft as a fallback."""
+    if req.operation != "reply" or req.mode == "guided":
+        return False
+    floor = {"concise": 0, "balanced": 30, "detailed": 65}[response_plan(req)]
+    if floor == 30 and len(req.message.split()) < 7 and "?" not in req.message:
+        return False
+    return len(reply.reply_hu.split()) < floor and len((reply.help_text or "").split()) < floor
+
+
 def instruction(req: TutorRequest) -> str:
     support = {
-        "english": "Give concise English help and English explanations.",
+        "english": "Give useful English help. Explain the reasoning in English when requested.",
         "hungarian": "Use simple Hungarian for help and explanations.",
         "none": "Set help_text to null and keep any correction explanation in Hungarian.",
     }[req.support]
@@ -114,17 +157,18 @@ def instruction(req: TutorRequest) -> str:
             "If essential, use one short example; keep English help to one or two sentences."
         ),
         "balanced": (
-            "Adapt length to intent: greetings can be short, ordinary open questions deserve "
-            "two to five meaningful sentences (usually 30–100 Hungarian words), and explanation "
-            "requests merit examples. Keep help focused rather than duplicating the answer. "
-            "Do not cut off a useful explanation to meet an arbitrary sentence count."
+            "Answer the whole question directly. For open conversation aim for 60–130 Hungarian "
+            "words with a concrete detail, an example and its meaning when relevant. "
+            "Use short sentences at beginner level without losing substance. A greeting, "
+            "simple translation or a role-play turn may be much shorter."
         ),
         "detailed": (
-            "Give a developed response when useful: usually four to eight sentences or "
-            "several clear explanatory paragraphs with examples (around 80–180 Hungarian words "
-            "for substantial questions). Avoid padding simple greetings or repeating examples."
+            "Develop the answer in two to four clear paragraphs, usually 130–240 Hungarian words. "
+            "Address every part. Explain the reasoning, give two distinct examples and discuss "
+            "an exception or common mistake if relevant. Never substitute a follow-up question "
+            "for an answer. Avoid repetition and adapt to the learner's level."
         ),
-    }[req.response_length]
+    }[response_plan(req)]
     reference = ""
     context = req.message.casefold()
     if re.search(
