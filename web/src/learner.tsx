@@ -108,7 +108,7 @@ export function LearnerPanel({lang, learner:l, disabled, exchanges, settings, on
           {l.profiles.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
-      <p className="muted">{hu?'A profilok ezen a gépen tárolják a szöveges párbeszédeket. Nem jelszóvédettek. Hangfelvételeket nem mentünk.':'Profiles save text conversations on this computer. They are not password-protected. Audio recordings are not saved.'}</p>
+      <p className="muted">{hu?'A profilok ezen a gépen tárolják a szöveges párbeszédeket. Aki belép, az összes profilt látja. Hangfelvételeket nem mentünk.':'Profiles save text conversations on this computer. Everyone with the household login can see all profiles. Audio recordings are not saved.'}</p>
       <div className="learner-create">
         <input aria-label={hu?'Új profil neve':'New profile name'} placeholder={hu?'Név':'Name'} maxLength={60} value={name} disabled={locked} onChange={e=>setName(e.target.value)}/>
         <button type="button" className="action" disabled={locked||!name.trim()} onClick={async()=>{
@@ -120,7 +120,7 @@ export function LearnerPanel({lang, learner:l, disabled, exchanges, settings, on
         <div className="history-actions">
           <button type="button" className="text-button" disabled={locked||!exchanges.length} onClick={()=>void l.save(settings,exchanges)}>{hu?'Mentés most':'Save now'}</button>
           <button type="button" className="text-button" disabled={locked} onClick={async()=>{
-            if(window.confirm(hu?'Törlöd a profilt és az összes párbeszédet?':'Delete this profile and all its conversations?')&&await l.removeProfile())onSwitch()
+            if(window.confirm(hu?'Törlöd a profilt, az összes beszélgetést, jegyzetet és az elért eredményeket?':'Delete this profile, all its conversations, notes and course progress?')&&await l.removeProfile())onSwitch()
           }}>{hu?'Profil törlése':'Delete profile'}</button>
         </div>
         <div role="status" className="muted">{l.state==='saved'?(hu?'Helyben mentve':'Saved locally'):l.state==='saving'?(hu?'Mentés…':'Saving…'):l.state==='unsaved'?(hu?'A mentés sikertelen. Próbáld újra.':'Save failed. Retry before leaving.'):''}</div>

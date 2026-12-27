@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { Reference } from './Reference'
 import { useEffect, useRef, useState } from 'react'
 import { local, root, uid, learnerId, note } from './net'
@@ -587,9 +588,11 @@ function Exercise({
     const e = input.current
     if (!e) return
     const i = e.selectionStart ?? answer.length
-    write(answer.slice(0, i) + c + answer.slice(e.selectionEnd ?? i))
+    const next = answer.slice(0, i) + c + answer.slice(e.selectionEnd ?? i)
+    if (next.length > 350) return
+    flushSync(() => write(next))
     e.focus()
-    requestAnimationFrame(() => e.setSelectionRange(i + 1, i + 1))
+    e.setSelectionRange(i + 1, i + 1)
   }
   const problems: Record<string, Pair> = {
     audio: [

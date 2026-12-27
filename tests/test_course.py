@@ -24,7 +24,7 @@ def anyio_backend():
 async def client(tmp_path):
     path = tmp_path / "private.db"
     initialise(path)
-    app = create_app(path,private=False)
+    app = create_app(path, private=False)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url=URL + "/api/v1/", headers={"Origin": URL}
     ) as c:
@@ -72,7 +72,7 @@ async def test_resume_retry_and_replay(client):
             assert not s["correct"] and "singular" in s["feedback"][0]
     assert s["done"]
     async with httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=create_app(path,private=False)),
+        transport=httpx.ASGITransport(app=create_app(path, private=False)),
         base_url=URL + "/api/v1/",
         headers={"Origin": URL},
     ) as other:
@@ -104,3 +104,85 @@ def test_marks_and_spacing(tmp_path):
         store.schedule(db, uid, "2-1", "writing", False, day)
         assert db.execute("SELECT gap FROM skills").fetchone()[0] == 0
     assert not activities("nonexistent", {})
+
+
+async def post_ok(c, route, body):
+    res = await c.post(route, json=body)
+    assert res.is_success, res.text
+    return res.json()
+
+
+@pytest.mark.anyio
+async def test_two_forms_and_independent_transfer(client, tmp_path, monkeypatch):
+    from api import course
+    from learning.clips import audio_key
+    from learning.syllabus import RESERVED
+
+    c, path = client
+    p = await profile(c)
+    monkeypatch.setenv("MAGYARUL_AUDIO_DIR", str(tmp_path))
+    start, url, sound = "lesson/" + p, "attempts/" + p, "listen/" + p
+    assert (await c.post(start, json={"route": "check-2-b"})).status_code == 409
+    for form, score in [("check-2-a", [4, 4, 2]), ("check-2-b", [4, 3, 3])]:
+        s = await post_ok(c, start, {"route": form})
+        seen = [0, 0, 0]
+        for i, item in enumerate(RESERVED[form][0]):
+            assert "first" not in s and "correct" not in s and "answers" not in s
+            if item.sound:
+                request = {"token": s["token"], "step": i, "voice": "anna"}
+                assert (await c.post(url, json=make(s, "guess"))).status_code == 422
+                (tmp_path / audio_key(item.sound, item.voice)).write_bytes(b"fixture")
+                for _ in range(2):
+                    assert (await c.post(sound, json=request)).content == b"fixture"
+                assert (await c.post(sound, json=request)).status_code == 409
+            d = i % 3
+            ans = item.answers[0] if seen[d] < score[d] else "wrong"
+            seen[d] += 1
+            s = await post_ok(c, url, make(s, ans))
+        assert s["done"] and s["score"] == score
+        if form.endswith("a"):
+            assert not s["passed"]
+            assert (await c.post(start, json={"route": "check-2-b"})).status_code == 409
+            q = await post_ok(c, start, {"route": "review-2-1"})
+            for item in activities("review-2-1", {}):
+                q = await post_ok(c, url, make(q, item.answers[0]))
+        else:
+            assert s["passed"]
+    assert (await c.post(start, json={"route": "transfer-2"})).status_code == 409
+    today = store.day()
+    monkeypatch.setattr(store, "day", lambda: today + timedelta(days=7))
+    assert (await post_ok(c, start, {"route": "transfer-2"}))["step"] == 0
+    assert (await post_ok(c, start, {"route": "check-2-b", "repeat": True}))["unscored"]
+    exported = await post_ok(c, "me/export/" + p, {})
+    assert len(exported["outcomes"]) == 2 and "correct" not in exported["attempts"][0]
+    assert max(r["plays"] for r in exported["replays"]) == 2
+    monkeypatch.setattr(course, "REVISION", course.REVISION + 1)
+    assert (await c.post(url, json=make(s, "x"))).status_code == 409
+    assert (await c.get("today/" + p)).json()["results"] == {}
+    assert len((await post_ok(c, "me/export/" + p, {}))["outcomes"]) == 2
+
+
+@pytest.mark.anyio
+async def test_flagged_prompt_replaced_and_unscored_practice(client):
+    c, _ = client
+    p = await profile(c)
+    other = await profile(c)
+    s = await post_ok(c, "lesson/" + p, {"route": "check-1-a"})
+    url = "attempts/" + p
+    assert (await c.post("attempts/" + other, json=make(s, "x"))).status_code == 409
+    swap = await post_ok(c, url, make(s, "plausible", "flag"))
+    assert s["choices"] != swap["choices"] and not swap["replaceable"]
+    assert (await c.post(url, json=make(swap, op="flag"))).status_code == 409
+    assert (await c.post(url, json=make(swap, op="solution"))).status_code == 409
+    s = await post_ok(c, url, make(swap, op="script"))
+    assert s["unscored"] and s["script"]
+    for _ in range(12):
+        s = await post_ok(c, url, make(s, "practice"))
+    assert s["done"] and not s["passed"]
+    assert not (await c.get("today/" + p)).json()["results"]
+    s = await post_ok(c, "lesson/" + p, {"route": "1-1"})
+    await post_ok(c, url, make(s, activities("1-1", {"retry": []})[0].answers[0]))
+    assert (await post_ok(c, "lesson/" + p, {"route": "check-1-b"}))["step"] == 0
+    assert (await c.delete("me/" + p)).is_success
+    assert (await c.get("today/" + p)).status_code == 404
+    assert (await c.get("today/" + other)).is_success
