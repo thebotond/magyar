@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 umask 077
 dir=$(mktemp -d "$HOME/.magyarul-ssh-test.XXXXXXXX")
 server=
-cleanup(){ if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi; rm -rf -- "$dir"; }
+tunnel=
+cleanup(){ if [[ -n "$tunnel" ]]; then kill "$tunnel" 2>/dev/null || true; fi; if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi; rm -rf -- "$dir"; }
 trap cleanup EXIT
 ssh-keygen -q -t ed25519 -N '' -f "$dir/host"
 ssh-keygen -q -t ed25519 -N '' -f "$dir/learner"
@@ -41,8 +42,21 @@ deny -W 127.0.0.1:8422 127.0.0.1
 deny -o ExitOnForwardFailure=yes -NT -R 0:127.0.0.1:8421 127.0.0.1
 echo 'Shell, SFTP, reverse and model forwarding denied'
 if curl --noproxy '*' -fsS 'http://127.0.0.1:8421/health' | grep -q '"lessons":"ready"'; then
- printf 'GET /health HTTP/1.0\r\nHost: 127.0.0.1:8421\r\n\r\n' | timeout 5 "${client[@]}" -W 127.0.0.1:8421 127.0.0.1 | grep '"lessons":"ready"'
- echo 'Only the intended listener is reachable'
+ for attempt in 1 2; do
+    localport=$(python3 -c 'import socket; s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
+    "${client[@]}" -o ExitOnForwardFailure=yes -NT -L "127.0.0.1:$localport:127.0.0.1:8421" 127.0.0.1 &
+    tunnel=$!
+    sleep .5
+    kill -0 "$tunnel"
+    curl --noproxy '*' -fsS --max-time 5 --connect-to "127.0.0.1:8421:127.0.0.1:$localport" \
+        'http://127.0.0.1:8421/health' | grep '"lessons":"ready"'
+    code=$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code}' --max-time 5 \
+        --connect-to "127.0.0.1:8421:127.0.0.1:$localport" 'http://127.0.0.1:8421/api/v1/profiles')
+    [[ "$code" == 401 ]]
+    kill "$tunnel"; wait "$tunnel" || true
+    tunnel=
+ done
+ echo 'Web app forward, reconnect and unauthenticated rejection verified'
 else
  echo 'Start Magyarul to exercise successful forwarding'
 fi
