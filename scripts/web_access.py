@@ -21,7 +21,8 @@ BINARY = CACHE / "tunnel-bin/cloudflared"
 
 async def confirm(url):
     async with httpx.AsyncClient(timeout=7, trust_env=False) as client:
-        for attempt in range(120):
+        attempt = 0
+        while True:
             try:
                 response = await client.get(url + "/")
                 if response.status_code == 200 and 'id="password"' in response.text:
@@ -34,8 +35,8 @@ async def confirm(url):
                 detail = f"{type(exc).__name__}: {exc}"
             if attempt % 10 == 0:
                 print(f"Waiting for public sign-in at {url}: {detail}", flush=True)
-            await asyncio.sleep(2)
-    raise RuntimeError("Public password screen unavailable. No GitHub link issued.")
+            attempt += 1
+            await asyncio.sleep(min(15, 2 + attempt // 5))
 
 
 async def run():
@@ -104,7 +105,18 @@ async def run():
             server.capture_signals = contextlib.nullcontext
             task = asyncio.create_task(server.serve(sockets=[listener]))
             url = "https://" + host
-            await confirm(url)
+            # Preserve the hostname while DNS propagates, but retry a dead connector.
+            check = asyncio.create_task(confirm(url))
+            try:
+                completed, _ = await asyncio.wait(
+                    [check, task, drain], return_when=asyncio.FIRST_COMPLETED
+                )
+                if task in completed or drain in completed:
+                    raise RuntimeError("Tunnel closed before the sign-in page became reachable.")
+                await check
+            finally:
+                check.cancel()
+                await asyncio.gather(check, return_exceptions=True)
             if probe:
                 (CACHE / "probe-url").write_text(url + "\n")
             else:

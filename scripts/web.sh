@@ -32,8 +32,8 @@ show_link(){
     cat "$cache/web-url"
 }
 wait_for_link(){
-    echo 'Waiting for Cloudflare to publish the verified sign-in address...'
-    for ((i=0; i<360; i++)); do
+    echo 'Waiting for the public sign-in page. Ctrl+C leaves the tunnel running.'
+    while true; do
         if [[ -s "$cache/web-url" ]] && show_link; then return 0; fi
         case "$(systemctl --user show "$unit" -p ActiveState --value)" in
             active|activating|reloading) sleep 1 ;;
