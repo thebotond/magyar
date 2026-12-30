@@ -2,7 +2,7 @@
 
 # Magyarul
 
-## [Open Magyarul · Belépés](https://helpful-wines-platforms-discussing.trycloudflare.com/)
+## [Open Magyarul · Belépés](https://additional-previews-senator-scroll.trycloudflare.com/)
 
 Enter the household password on the sign-in screen. The home PC runs the tutor.
 
