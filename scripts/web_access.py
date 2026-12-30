@@ -21,7 +21,7 @@ BINARY = CACHE / "tunnel-bin/cloudflared"
 
 async def confirm(url):
     async with httpx.AsyncClient(timeout=7, trust_env=False) as client:
-        for _ in range(22):
+        for attempt in range(120):
             try:
                 response = await client.get(url + "/")
                 if response.status_code == 200 and 'id="password"' in response.text:
@@ -29,8 +29,11 @@ async def confirm(url):
                         if (await client.get(url + path)).status_code not in (401, 404):
                             raise RuntimeError("Unexpected anonymous response")
                     return
-            except httpx.HTTPError:
-                pass
+                detail = f"HTTP {response.status_code}"
+            except httpx.HTTPError as exc:
+                detail = f"{type(exc).__name__}: {exc}"
+            if attempt % 10 == 0:
+                print(f"Waiting for public sign-in at {url}: {detail}", flush=True)
             await asyncio.sleep(2)
     raise RuntimeError("Public password screen unavailable. No GitHub link issued.")
 

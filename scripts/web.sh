@@ -31,10 +31,24 @@ show_link(){
     echo 'https://github.com/thebotond/magyar/blob/live/OPEN.md'
     cat "$cache/web-url"
 }
+wait_for_link(){
+    echo 'Waiting for Cloudflare to publish the verified sign-in address...'
+    for ((i=0; i<360; i++)); do
+        if [[ -s "$cache/web-url" ]] && show_link; then return 0; fi
+        case "$(systemctl --user show "$unit" -p ActiveState --value)" in
+            active|activating|reloading) sleep 1 ;;
+            *) break ;;
+        esac
+    done
+    echo 'See journalctl --user -u magyarul-web.service for startup details.' >&2
+    return 1
+}
 case "$1" in
  web-install) install_connector ;;
  web-start)
-    if systemctl --user is-active --quiet "$unit"; then show_link; exit;fi
+    case "$(systemctl --user show "$unit" -p ActiveState --value)" in
+        active|activating) wait_for_link; exit ;;
+    esac
     install_connector
     test -x .venv/bin/python
     .venv/bin/python -c 'from scripts.launch_link import previous; previous()'
@@ -52,14 +66,7 @@ case "$1" in
        --property=Restart=on-failure --property=RestartSec=20 --property=StartLimitBurst=3 \
        --property=StartLimitIntervalSec=600 --setenv=MAGYARUL_PORT="${MAGYARUL_PORT:-8421}" \
        "${opts[@]}" "$PWD/.venv/bin/python" -m scripts.web_access
-    for i in {1..150}; do
-       if [[ -s "$cache/web-url" ]] && curl -fsS --max-time 6 "$(cat "$cache/web-url")/" 2>/dev/null | grep -q 'id="password"'; then
-           show_link; exit 0
-       fi
-       sleep 1
-    done
-    echo 'Check journalctl --user -u magyarul-web.service' >&2
-    exit 1 ;;
+    wait_for_link ;;
  web-status) show_link ;;
  web-stop)
     if systemctl --user is-active --quiet "$unit"; then
